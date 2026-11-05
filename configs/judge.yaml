@@ -1,0 +1,10 @@
+# Pairwise judge. The model family must differ from the models under test.
+model: TO_BE_CHOSEN
+prompt_version: judge_v1
+temperature: 0
+max_workers: 8
+# USD per million tokens, for estimates and logged cost.
+usd_per_1m_input: 0
+usd_per_1m_output: 0
+estimate_output_tokens: 350
+seed: 20261105
