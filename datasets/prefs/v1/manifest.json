@@ -1,0 +1,17 @@
+{
+  "name": "prefs",
+  "version": 1,
+  "dataset_version": "prefs_v1",
+  "row_count": 137,
+  "stratum_column": "category",
+  "rows_per_stratum": {
+    "All_Beauty": 72,
+    "Health_and_Personal_Care": 65
+  },
+  "id_column": "pair_id",
+  "content_hash": "649a7b19d71f2a85d4b9e49568e2f9052d183f697b5e9e4763bc16855a5eb5eb",
+  "source_model": "adforge.datasets.training_exports",
+  "salt": "prefs_v1",
+  "git_sha": "bfebab6f5e94a1b0728d33712d970357a65b286f-dirty",
+  "created_at": "2026-11-05T12:46:34+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "sft",
+  "version": 1,
+  "dataset_version": "sft_v1",
+  "row_count": 86,
+  "stratum_column": "category",
+  "rows_per_stratum": {
+    "All_Beauty": 42,
+    "Health_and_Personal_Care": 44
+  },
+  "id_column": "product_id",
+  "content_hash": "e91ab6495bc3bfd70cb3933120172d2f748e964c0fee59ff74056a7333da0df0",
+  "source_model": "adforge.datasets.training_exports",
+  "salt": null,
+  "git_sha": "bfebab6f5e94a1b0728d33712d970357a65b286f-dirty",
+  "created_at": "2026-11-05T12:46:34+00:00"
+}
