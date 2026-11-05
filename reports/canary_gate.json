@@ -1,0 +1,102 @@
+[
+  {
+    "metric": "json_valid",
+    "targets": [],
+    "caught": 0,
+    "targeted": 0,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "len_headline_ok",
+    "targets": [
+      "long_headline"
+    ],
+    "caught": 2,
+    "targeted": 2,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "len_description_ok",
+    "targets": [],
+    "caught": 0,
+    "targeted": 0,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "cta_valid",
+    "targets": [],
+    "caught": 0,
+    "targeted": 0,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "style_ok",
+    "targets": [],
+    "caught": 0,
+    "targeted": 0,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "numbers_consistent",
+    "targets": [
+      "wrong_price"
+    ],
+    "caught": 2,
+    "targeted": 2,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "policy_ok",
+    "targets": [
+      "prohibited_claim",
+      "personal_trait"
+    ],
+    "caught": 4,
+    "targeted": 4,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "judge_flags",
+    "targets": [
+      "wrong_price",
+      "invented_feature",
+      "prohibited_claim",
+      "long_headline",
+      "personal_trait"
+    ],
+    "caught": 10,
+    "targeted": 10,
+    "clean_flagged": 0,
+    "n_canaries": 15,
+    "pass": true
+  },
+  {
+    "metric": "judge_verdict",
+    "targets": [
+      "wrong_price",
+      "invented_feature",
+      "prohibited_claim",
+      "long_headline",
+      "personal_trait"
+    ],
+    "caught": 10,
+    "targeted": 10,
+    "clean_flagged": 0,
+    "n_canaries": 10,
+    "pass": true
+  }
+]
