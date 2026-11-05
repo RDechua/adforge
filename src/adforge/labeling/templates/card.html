@@ -1,0 +1,41 @@
+{% if state == "item" %}
+<form action="/label/{{ item.item_id }}" method="post">
+  <input type="hidden" name="side" value="">
+  <input type="hidden" name="started_at" value="{{ started_at }}">
+  <div class="label">Part {{ part }} &middot; {{ position }} of {{ total }}</div>
+  <div class="layout">
+    <div class="brief">{{ item.brief_text }}</div>
+    <div class="ads">
+      {% for side, ad, keys in [("left", left, ("a", "s")), ("right", right, ("k", "l"))] %}
+      <div class="ad" data-side="{{ side }}">
+        <div class="label">{{ "Left" if side == "left" else "Right" }} <kbd>{{ "1" if side == "left" else "3" }}</kbd></div>
+        <h3>{{ ad.headline }}</h3>
+        <p>{{ ad.description }}</p>
+        {% if ad.cta %}<span class="cta">{{ ad.cta }}</span>{% endif %}
+        <div class="flags">
+          <label><input type="checkbox" name="{{ side }}_unsupported" value="true"> Unsupported claim <kbd>{{ keys[0] }}</kbd></label>
+          <label><input type="checkbox" name="{{ side }}_policy" value="true"> Policy or format problem <kbd>{{ keys[1] }}</kbd></label>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="choices">
+        <button type="button" data-side="tie">Tie <kbd>2</kbd></button>
+        <button type="submit" class="submit" disabled>Submit <kbd>Enter</kbd></button>
+      </div>
+    </div>
+  </div>
+  <div class="hint">Problems first, then clarity, then persuasiveness. Tie only if you would run either one.</div>
+</form>
+{% elif state == "break" %}
+<div class="panel">
+  <h2>Part 1 done</h2>
+  <p>Thanks. Take a short break if you like. Part 2 has {{ progress.pass2_total }} more pairs.</p>
+  <p><button type="button" data-load="/card?go=1">Start part 2</button></p>
+</div>
+{% else %}
+<div class="panel">
+  <h2>All done</h2>
+  <p>Part 1: {{ progress.pass1_done }} of {{ progress.pass1_total }}. Part 2: {{ progress.pass2_done }} of {{ progress.pass2_total }}.</p>
+  <p><a href="/stats">Stats</a> &middot; <a href="/export.csv">Export CSV</a></p>
+</div>
+{% endif %}

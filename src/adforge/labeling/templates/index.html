@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}<div id="card">{% include "card.html" %}</div>{% endblock %}
+{% block script %}
+<script>
+// Keyboard: 1 left, 2 tie, 3 right, Enter submit. a/s flag the left ad, k/l the right ad.
+const FLAG_KEYS = { a: "left_unsupported", s: "left_policy", k: "right_unsupported", l: "right_policy" };
+
+function form() { return document.querySelector("#card form"); }
+
+function choose(side) {
+  const f = form();
+  if (!f) return;
+  f.elements.side.value = side;
+  f.querySelectorAll("[data-side]").forEach(el => el.classList.toggle("picked", el.dataset.side === side));
+  f.querySelector(".submit").disabled = false;
+}
+
+async function swap(response) {
+  document.getElementById("card").innerHTML = await response.text();
+  window.scrollTo(0, 0);
+}
+
+async function submitLabel() {
+  const f = form();
+  if (!f || !f.elements.side.value) return;
+  f.querySelector(".submit").disabled = true;
+  await swap(await fetch(f.action, { method: "POST", body: new FormData(f) }));
+}
+
+document.addEventListener("click", async (event) => {
+  const pick = event.target.closest("[data-side]");
+  if (pick && !event.target.closest("input, label")) choose(pick.dataset.side);
+  if (event.target.closest(".submit")) { event.preventDefault(); submitLabel(); }
+  const next = event.target.closest("[data-load]");
+  if (next) swap(await fetch(next.dataset.load));
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const sides = { "1": "left", "2": "tie", "3": "right" };
+  if (sides[event.key]) choose(sides[event.key]);
+  else if (event.key === "Enter") { event.preventDefault(); submitLabel(); }
+  else if (FLAG_KEYS[event.key] && form()) {
+    const box = form().elements[FLAG_KEYS[event.key]];
+    box.checked = !box.checked;
+  }
+});
+</script>
+{% endblock %}

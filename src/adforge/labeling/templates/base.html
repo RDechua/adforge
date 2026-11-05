@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdForge rating</title>
+<style>
+  :root { --ink: #1d2433; --muted: #667085; --line: #d0d5dd; --bg: #f6f7f9; --card: #fff; --accent: #2f5bea; --pick: #e8eefc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header a { color: var(--muted); margin-left: 16px; text-decoration: none; }
+  main { max-width: 1180px; margin: 20px auto; padding: 0 24px; }
+  .layout { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+  .brief { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; white-space: pre-wrap; font: 13px/1.5 ui-monospace, Menlo, monospace; max-height: 78vh; overflow: auto; }
+  .ads { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
+  .ad { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 16px; cursor: pointer; }
+  .ad.picked { border-color: var(--accent); background: var(--pick); }
+  .ad h3 { margin: 0 0 6px; font-size: 18px; }
+  .ad p { margin: 0 0 12px; }
+  .cta { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; }
+  .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  .flags { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+  .flags label { display: block; cursor: pointer; }
+  .choices { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; }
+  .choices button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  .choices button.picked { border-color: var(--accent); background: var(--pick); }
+  .choices .submit { margin-left: auto; background: var(--accent); color: #fff; border-color: var(--accent); }
+  .choices .submit:disabled { opacity: .4; cursor: default; }
+  kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; color: var(--ink); }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 28px; max-width: 640px; margin: 40px auto; text-align: center; }
+  table { border-collapse: collapse; margin: 0 auto; }
+  td, th { padding: 6px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+</style>
+</head>
+<body>
+<header><strong>AdForge rating</strong><nav><a href="/guidelines" target="_blank">Guidelines</a><a href="/stats">Stats</a></nav></header>
+<main>{% block content %}{% endblock %}</main>
+{% block script %}{% endblock %}
+</body>
+</html>

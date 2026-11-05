@@ -109,29 +109,21 @@ def main() -> int:
     operators = []
     for op, rs in sorted(per_op.items()):
         gold = [r for r in rs if r["is_gold"] and as_bool(r.get("gold_correct")) is not None]
-        sides = [
-            str(r.get("side", "")).lower() for r in rs if str(r.get("side", "")).lower() in {"left", "right"}
-        ]
+        sides = [str(r.get("side", "")).lower() for r in rs if str(r.get("side", "")).lower() in {"left", "right"}]
         durs = [float(r["duration_ms"]) for r in rs if r.get("duration_ms") not in (None, "")]
         operators.append(
             {
                 "operator_id": op,
                 "n_labels": len(rs),
                 "gold_n": len(gold),
-                "gold_accuracy": round(sum(as_bool(r["gold_correct"]) for r in gold) / len(gold), 4)
-                if gold
-                else None,
+                "gold_accuracy": round(sum(as_bool(r["gold_correct"]) for r in gold) / len(gold), 4) if gold else None,
                 "left_share_excl_ties": round(sides.count("left") / len(sides), 4) if sides else None,
                 "median_seconds": round(statistics.median(durs) / 1000, 2) if durs else None,
-                "too_fast_share": round(sum(d < args.too_fast_ms for d in durs) / len(durs), 4)
-                if durs
-                else None,
+                "too_fast_share": round(sum(d < args.too_fast_ms for d in durs) / len(durs), 4) if durs else None,
             }
         )
 
-    all_sides = [
-        str(r.get("side", "")).lower() for r in rows if str(r.get("side", "")).lower() in {"left", "right"}
-    ]
+    all_sides = [str(r.get("side", "")).lower() for r in rows if str(r.get("side", "")).lower() in {"left", "right"}]
     result = {
         "krippendorff_alpha_nominal": round(alpha, 4) if alpha is not None else None,
         "pairable_items": pairable,

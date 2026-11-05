@@ -1,0 +1,9 @@
+guideline_version: v1
+seed: 20261105
+n_repeats: 10
+eval_dataset: eval_test_v1
+# The two models compared in the eval pairs, and which GPU's runs to take them from (first found wins).
+models:
+  full: [qwen3-4b, granite-3.3-8b]
+  fixture: [mock-a, mock-b]
+gpu_preference: [A100-80GB, A100-40GB, L4, mock]

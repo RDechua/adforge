@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2>Stats</h2>
+  <table>
+    <tr><th></th><th>Part 1</th><th>Part 2</th></tr>
+    {% for key, name in [("labels", "Labels"), ("gold_n", "Gold pairs rated"), ("gold_accuracy", "Gold accuracy"), ("left_share", "Left share of picks"), ("tie_share", "Tie share"), ("median_seconds", "Median seconds")] %}
+    <tr><td>{{ name }}</td><td>{{ stats.pass1[key] if stats.pass1[key] is not none else "-" }}</td><td>{{ stats.pass2[key] if stats.pass2[key] is not none else "-" }}</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="/">Back to rating</a> &middot; <a href="/export.csv">Export CSV</a></p>
+</div>
+{% endblock %}
