@@ -54,7 +54,19 @@ RESULTS = {
         {"rule": "len_headline_ok", "n_pass": 40, "n_fail": 20, "win_share_pass": 0.6, "win_share_fail": 0.3}
     ],
     "data": {
-        "funnel": {"products": 1000, "eligible": 100},
+        "funnel": {
+            "products": 1000,
+            "english_title": 990,
+            "allowed_type": 950,
+            "min_features": 300,
+            "price": 200,
+            "min_ratings": 150,
+            "brand": 140,
+            "brief_length": 120,
+            "eligible": 100,
+        },
+        "reviews_kept": 5000,
+        "ads": {"eval_test_v1": 240, "train_pool_v1": 400},
         "datasets": {
             "eval_test_v1": 30,
             "eval_dev_v1": 5,
@@ -62,6 +74,7 @@ RESULTS = {
             "canary_v1": 15,
             "prefs_v1": 50,
             "sft_v1": 40,
+            "human_eval_v1": 40,
         },
     },  # fmt: skip
     "judge_vs_human": {
@@ -97,7 +110,8 @@ RESULTS = {
             "pass": True,
         }
     ],  # fmt: skip
-    "spend_usd": {"gpu": 1.23, "judge": 0.4},
+    "spend_usd": {"gpu": 1.23, "gpu_runs": 1.0, "gpu_overhead": 0.23, "judge": 0.4},
+    "generated_at": "2026-11-05T12:00:00+00:00",
 }
 
 
@@ -118,6 +132,15 @@ def test_readme_renders_every_number_from_results(tmp_path):
     assert "| Human win rate (95% CI) | **60%** (45% to 75%) | **40%** (25% to 55%) |" in text
     assert "agreement 70% on 30 eval pairs" in text
     assert "it agreed 90% of the time" in text
+    assert "{{" not in text and "{%" not in text
+
+
+def test_project_report_renders(tmp_path):
+    path = tmp_path / "PROJECT_REPORT.md"
+    readme.write(path, RESULTS, readme.DOCUMENTS["docs/PROJECT_REPORT.md"])
+    text = path.read_text()
+    assert "| At least 3 features | 300 | 30% |" in text
+    assert "$1.00 was the six\n  generation runs (640 ads)" in text
     assert "{{" not in text and "{%" not in text
 
 

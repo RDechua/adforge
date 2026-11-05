@@ -229,6 +229,15 @@ def judge_spend(settings: Settings) -> float:
     )
 
 
+def gpu_spend(spend_path: Path) -> dict:
+    """Modal bill: total, the part attributed to generation runs, and overhead (weight downloads, smoke tests)."""
+    if not spend_path.exists():
+        return {"gpu": None, "gpu_runs": None, "gpu_overhead": None}
+    report = json.loads(spend_path.read_text())
+    overhead = report["by_run"].get("overhead", 0.0)
+    return {"gpu": report["total_usd"], "gpu_runs": round(report["total_usd"] - overhead, 4), "gpu_overhead": overhead}
+
+
 def build(settings: Settings) -> dict:
     cfg = config.load("labeling")
     eval_dataset = cfg["eval_dataset"]
@@ -265,9 +274,6 @@ def build(settings: Settings) -> dict:
         "rater": rater(labels, repeats),
         "data": data_summary(con),
         "canary_gate": json.loads(gate_path.read_text()) if gate_path.exists() else [],
-        "spend_usd": {
-            "gpu": json.loads(spend_path.read_text())["total_usd"] if spend_path.exists() else None,
-            "judge": judge_spend(settings),
-        },
+        "spend_usd": gpu_spend(spend_path) | {"judge": judge_spend(settings)},
         "bt_detail": bt_full,
     }

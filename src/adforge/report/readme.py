@@ -1,6 +1,7 @@
-"""Render README.md from README.md.j2 and results.json, so no number in the README is typed by hand.
+"""Render README.md and docs/PROJECT_REPORT.md from Jinja templates and results.json,
+so no number in either document is typed by hand.
 
-The prose is written for this run; every number in it comes from results.json, and the
+The prose is written for this run; every number in it comes from results.json, and a
 template fails on any missing field instead of printing a blank.
 """
 
@@ -10,7 +11,22 @@ import jinja2
 
 from adforge import config
 
-TEMPLATE = Path(__file__).with_name("README.md.j2")
+HERE = Path(__file__).parent
+TEMPLATE = HERE / "README.md.j2"
+# Output path (relative to the repo root) -> template.
+DOCUMENTS = {"README.md": TEMPLATE, "docs/PROJECT_REPORT.md": HERE / "PROJECT_REPORT.md.j2"}
+
+FUNNEL_STEPS = {
+    "products": "Listings in the two categories",
+    "english_title": "Has an English title",
+    "allowed_type": "Not a gift card, bundle, digital code, or subscription",
+    "min_features": "At least 3 features",
+    "price": "Price above $0",
+    "min_ratings": "At least 20 ratings",
+    "brand": "Has a brand",
+    "brief_length": "Brief of 300 to 1,200 characters",
+    "eligible": "Duplicate titles dropped (eligible)",
+}
 
 
 def pct(x: float | None) -> str:
@@ -40,12 +56,13 @@ def by_model(rows: list[dict]) -> dict[str, dict]:
 
 
 def facts(r: dict) -> dict:
-    """The numbers the README prose cites, picked out of results.json."""
+    """The numbers the prose cites, picked out of results.json."""
     display = {k: v["display_name"] for k, v in config.load("experiments")["models"].items()}
     names = {h["model"]: display.get(h["model"], h["model"]) for h in r["head_to_head"]}
     ranked = sorted(r["head_to_head"], key=lambda h: -h["win_rate"])
     cells = sorted(r["gpu_cells"], key=lambda c: c["usd_per_1k_all_in"])
     gate = r["canary_gate"]
+    q = r["rater"]
     return {
         "name": names,
         "top": ranked[0]["model"],
@@ -64,6 +81,11 @@ def facts(r: dict) -> dict:
         "gate_n": len(gate),
         "n_canaries": max(g["n_canaries"] for g in gate),
         "judge_model": config.load("judge")["model"],
+        "judge": by_model(r["judge_head_to_head"]),
+        "rules_passed": sum(g["pass"] for g in gate if not g["metric"].startswith("judge")),
+        "judge_rows": [g for g in gate if g["metric"].startswith("judge")],
+        "gold_right": round(q["gold_accuracy"] * q["gold_n"]),
+        "repeats_same": round(q["self_agreement"] * q["repeat_items"]),
     }
 
 
@@ -85,26 +107,50 @@ def model_table(r: dict, names: dict[str, str]) -> str:
     return table(["", *(names.get(m, m) for m in models)], rows)
 
 
+def funnel_table(r: dict) -> str:
+    funnel = r["data"]["funnel"]
+    start = funnel["products"]
+    return table(
+        ["Step (cumulative)", "Products left", "Share of listings"],
+        [[label, num(funnel[key]), pct(funnel[key] / start)] for key, label in FUNNEL_STEPS.items()],
+    )
+
+
+def gpu_table(r: dict) -> str:
+    return table(
+        ["Model", "GPU", "Verified device", "Output tok/s", "Cold start (s)", "$ / 1K ads all-in",
+         "$ / 1K ads generating"],
+        [[c["model"], c["gpu"], c["device"], f"{c['tok_per_s']:.0f}", f"{c['cold_start_s']:.0f}",
+          f"${c['usd_per_1k_all_in']:.2f}", f"${c['usd_per_1k_steady']:.3f}"] for c in r["gpu_cells"]],
+    )  # fmt: skip
+
+
+def rates_table(r: dict) -> str:
+    return table(
+        ["Model", "Ads", "Format OK", "Headline OK", "Description OK", "Unsupported numbers", "Policy (rules)",
+         "Judged ads", "Unsupported claim (judge)", "Policy (judge)"],
+        [[x["model"], str(x["n_ads"]), pct(x["format_ok"]), pct(x["headline_ok"]), pct(x["description_ok"]),
+          pct(x["unsupported_numbers"]), pct(x["policy_rules"]), str(x["n_judged"]), pct(x["hallucination"]),
+          pct(x["policy_judge"])] for x in r["rates"]],
+    )  # fmt: skip
+
+
+def gate_table(r: dict) -> str:
+    return table(
+        ["Metric", "Targets", "Caught", "Clean flagged", "Pass"],
+        [[g["metric"], ", ".join(g["targets"]) or "false positives only",
+          f"{g['caught']}/{g['targeted']}" if g["targeted"] else "-", str(g["clean_flagged"]),
+          "yes" if g["pass"] else "no"] for g in r["canary_gate"]],
+    )  # fmt: skip
+
+
 def render(r: dict) -> str:
-    """The detailed tables and lines at the end of the results section."""
+    """The detailed tables and lines at the end of the README's results section."""
     parts = []
     if r["gpu_cells"]:
-        parts.append("**Throughput and cost on the eval set**")
-        parts.append(table(
-            ["Model", "GPU", "Verified device", "Output tok/s", "Cold start (s)", "$ / 1K ads all-in",
-             "$ / 1K ads steady"],
-            [[c["model"], c["gpu"], c["device"], f"{c['tok_per_s']:.0f}", f"{c['cold_start_s']:.0f}",
-              f"${c['usd_per_1k_all_in']:.2f}", f"${c['usd_per_1k_steady']:.3f}"] for c in r["gpu_cells"]],
-        ))  # fmt: skip
+        parts += ["**Throughput and cost on the eval set**", gpu_table(r)]
     if r["rates"]:
-        parts.append("**Ad quality rates on the eval set**")
-        parts.append(table(
-            ["Model", "Ads", "Format OK", "Headline OK", "Description OK", "Unsupported numbers", "Policy (rules)",
-             "Judged ads", "Unsupported claim (judge)", "Policy (judge)"],
-            [[x["model"], str(x["n_ads"]), pct(x["format_ok"]), pct(x["headline_ok"]), pct(x["description_ok"]),
-              pct(x["unsupported_numbers"]), pct(x["policy_rules"]), str(x["n_judged"]), pct(x["hallucination"]),
-              pct(x["policy_judge"])] for x in r["rates"]],
-        ))  # fmt: skip
+        parts += ["**Ad quality rates on the eval set**", rates_table(r)]
     j = r["judge_vs_human"]
     if j and j["n_pairs"]:
         parts.append(
@@ -122,24 +168,25 @@ def render(r: dict) -> str:
             f"left-side share {pct(q['left_share'])}; median {q['median_seconds']} s per pair."
         )
     if r["canary_gate"]:
-        parts.append("**Canary gate** (each metric must catch its planted errors and flag at most 1 clean ad)")
-        parts.append(table(
-            ["Metric", "Targets", "Caught", "Clean flagged", "Pass"],
-            [[g["metric"], ", ".join(g["targets"]) or "false positives only",
-              f"{g['caught']}/{g['targeted']}" if g["targeted"] else "-", str(g["clean_flagged"]),
-              "yes" if g["pass"] else "no"] for g in r["canary_gate"]],
-        ))  # fmt: skip
+        parts += ["**Canary gate** (each metric must catch its planted errors and flag at most 1 clean ad)",
+                  gate_table(r)]  # fmt: skip
     spend = r["spend_usd"]
     parts.append(f"**Spend:** GPU {usd(spend['gpu'])}, judge {usd(spend['judge'])}. "
                  f"Generated from commit `{r['git_sha'][:7]}`.")  # fmt: skip
     return "\n\n".join(parts)
 
 
-def write(readme: Path, results: dict) -> None:
+def write(out: Path, results: dict, template: Path = TEMPLATE) -> None:
     env = jinja2.Environment(undefined=jinja2.StrictUndefined, keep_trailing_newline=True, autoescape=False)
     env.filters.update(pct=pct, usd=usd, num=num, ci=ci)
     f = facts(results)
-    text = env.from_string(TEMPLATE.read_text()).render(
-        r=results, f=f, models_table=model_table(results, f["name"]), tables=render(results)
-    )
-    readme.write_text(text)
+    tables = {
+        "models": model_table(results, f["name"]),
+        "funnel": funnel_table(results),
+        "gpu": gpu_table(results),
+        "rates": rates_table(results),
+        "gate": gate_table(results),
+        "detail": render(results),
+    }
+    text = env.from_string(template.read_text()).render(r=results, f=f, t=tables)
+    out.write_text(text)

@@ -65,6 +65,7 @@ run; see [Reproducing the full run](#reproducing-the-full-run).
 
 | Doc | What's in it |
 | --- | --- |
+| [**Project report**](docs/PROJECT_REPORT.md) | **Start here**: the whole project in one document, with the reasoning behind each choice |
 | [Labeling guidelines](docs/guidelines_v1.md) | The decision order, flags, and worked examples I rated by; the judge prompt follows the same order |
 | [Decisions](docs/decisions.md) | Non-obvious choices, what I tried first, and why it changed |
 | [Data cards](datasets/) | One per dataset version: purpose, filters, splits, leakage controls, limits |
@@ -75,7 +76,7 @@ run; see [Reproducing the full run](#reproducing-the-full-run).
 
 ## Results
 
-{{ models_table }}
+{{ t.models }}
 
 Win rates count a tie as half a win; intervals come from resampling products. Human and judge
 ratings cover the {{ j.n_pairs }} eval products, one ad from each model per product; the length rates
@@ -121,7 +122,7 @@ ads swapped places.
 
 ### Detailed numbers
 
-{{ tables }}
+{{ t.detail }}
 
 ## How it works
 
@@ -151,8 +152,8 @@ true in real life.
 
 **Splits and leakage.** Every brand is hashed into test (about 15%), dev (10%), or train, so all of a
 brand's products land together and no model is graded on a brand it saw in training. dbt tests fail
-the build if a brand, product, or normalized title appears in two splits, or if `eval_test_v1` no
-longer matches its recorded hash.
+the build if a brand or normalized title appears in two splits, a product appears in two datasets,
+or `eval_test_v1` no longer matches its recorded hash.
 
 **Generation.** One Modal class loads a pinned model revision with vLLM; the GPU is chosen per run.
 Every batch reports its device name, and a run stops if it isn't the GPU that was requested. Output
