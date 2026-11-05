@@ -1,0 +1,28 @@
+{
+  "krippendorff_alpha_nominal": 0.573,
+  "pairable_items": 10,
+  "pairwise_percent_agreement": 0.8,
+  "n_labels": 20,
+  "gold_excluded_from_alpha": true,
+  "left_share_excl_ties": 0.4211,
+  "operators": [
+    {
+      "operator_id": "pass1",
+      "n_labels": 10,
+      "gold_n": 0,
+      "gold_accuracy": null,
+      "left_share_excl_ties": 0.6,
+      "median_seconds": 34.73,
+      "too_fast_share": 0.0
+    },
+    {
+      "operator_id": "pass2",
+      "n_labels": 10,
+      "gold_n": 0,
+      "gold_accuracy": null,
+      "left_share_excl_ties": 0.2222,
+      "median_seconds": 19.99,
+      "too_fast_share": 0.0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "human_eval",
+  "version": 1,
+  "dataset_version": "human_eval_v1",
+  "row_count": 40,
+  "stratum_column": "category",
+  "rows_per_stratum": {
+    "All_Beauty": 19,
+    "Health_and_Personal_Care": 21
+  },
+  "id_column": "item_id || '|' || pass",
+  "content_hash": "45f26e4d533f7f634063b53091c3c884657934ccd079b672f0aec7433c802c79",
+  "source_model": "adforge.datasets.training_exports",
+  "salt": null,
+  "git_sha": "835404a868648e68eff3f97d89c8ba9ad4ce8ab3",
+  "created_at": "2026-11-05T14:33:34+00:00"
+}
