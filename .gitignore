@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Data, warehouse, and run outputs (never committed)
+data/
+build/
+exports/
+datasets/**/*.parquet
+*.duckdb
+*.duckdb.wal
+*.sqlite
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+
+# W&B offline runs
+wandb/
+
+# OS
+.DS_Store
