@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-05T14:43:18+00:00",
-  "git_sha": "5d5a8900295b75876a5384fedb132fbef86158fe",
+  "generated_at": "2026-11-05T14:56:52+00:00",
+  "git_sha": "2f5ad7cdaf41863a3e31b7e0d61352ee427f849d-dirty",
   "dataset_versions": {
     "canary_v1": "89d6ed68741ef4842533f6caf573941aaad05cd7bc97734e994056fb5deb143e",
     "eval_dev_v1": "60f115663c56365a283443f824423b47786efef0765197a2380a24ed350c4c8c",
@@ -328,6 +328,8 @@
   ],
   "spend_usd": {
     "gpu": 0.7491,
+    "gpu_runs": 0.5456,
+    "gpu_overhead": 0.2035,
     "judge": 0.8744
   },
   "bt_detail": {

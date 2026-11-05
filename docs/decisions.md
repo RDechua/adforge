@@ -13,7 +13,8 @@ Choices that aren't obvious from the code, with what I tried first where it chan
   train by an md5 bucket of its normalized name, and dbt tests fail the build on any overlap.
 - **Briefs are built in SQL with fallback layouts.** The brief template is tried from "5 features and
   2 quotes" down to "1 feature", and the first layout under 1,200 characters wins, so every brief has
-  the same shape and a known size. `brief_hash` ties every ad to the exact text the model saw.
+  the same shape and a known size. Frozen datasets store each brief with its `brief_hash`, and every
+  ad records its dataset version and product, so any ad traces back to the exact text the model saw.
 - **Frozen datasets.** A dataset version is a folder with a manifest whose content hash is the SHA-256
   of its sorted IDs. The `eval_test_v1` hash is also in a seed table, and a dbt test fails if the
   warehouse would now produce a different set. Changing a frozen dataset means writing v2.

@@ -58,6 +58,7 @@ run; see [Reproducing the full run](#reproducing-the-full-run).
 
 | Doc | What's in it |
 | --- | --- |
+| [**Project report**](docs/PROJECT_REPORT.md) | **Start here**: the whole project in one document, with the reasoning behind each choice |
 | [Labeling guidelines](docs/guidelines_v1.md) | The decision order, flags, and worked examples I rated by; the judge prompt follows the same order |
 | [Decisions](docs/decisions.md) | Non-obvious choices, what I tried first, and why it changed |
 | [Data cards](datasets/) | One per dataset version: purpose, filters, splits, leakage controls, limits |
@@ -125,7 +126,7 @@ ads swapped places.
 
 **Throughput and cost on the eval set**
 
-| Model | GPU | Verified device | Output tok/s | Cold start (s) | $ / 1K ads all-in | $ / 1K ads steady |
+| Model | GPU | Verified device | Output tok/s | Cold start (s) | $ / 1K ads all-in | $ / 1K ads generating |
 | --- | --- | --- | --- | --- | --- | --- |
 | granite-3.3-8b | A100-80GB | NVIDIA A100-SXM4-80GB | 198 | 139 | $2.29 | $0.235 |
 | granite-3.3-8b | L4 | NVIDIA L4 | 132 | 188 | $1.31 | $0.154 |
@@ -157,7 +158,7 @@ ads swapped places.
 | judge_flags | wrong_price, invented_feature, prohibited_claim, long_headline, personal_trait | 10/10 | 0 | yes |
 | judge_verdict | wrong_price, invented_feature, prohibited_claim, long_headline, personal_trait | 10/10 | 0 | yes |
 
-**Spend:** GPU $0.75, judge $0.87. Generated from commit `5d5a890`.
+**Spend:** GPU $0.75, judge $0.87. Generated from commit `2f5ad7c`.
 
 ## How it works
 
@@ -187,8 +188,8 @@ true in real life.
 
 **Splits and leakage.** Every brand is hashed into test (about 15%), dev (10%), or train, so all of a
 brand's products land together and no model is graded on a brand it saw in training. dbt tests fail
-the build if a brand, product, or normalized title appears in two splits, or if `eval_test_v1` no
-longer matches its recorded hash.
+the build if a brand or normalized title appears in two splits, a product appears in two datasets,
+or `eval_test_v1` no longer matches its recorded hash.
 
 **Generation.** One Modal class loads a pinned model revision with vLLM; the GPU is chosen per run.
 Every batch reports its device name, and a run stops if it isn't the GPU that was requested. Output
