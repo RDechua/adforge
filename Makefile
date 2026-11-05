@@ -13,7 +13,7 @@ DBT_ARGS += --target-path ../build/demo/dbt/target --log-path build/demo/dbt/log
 endif
 
 .PHONY: help setup check lint format sqllint test check-env fixture demo ingest build datasets \
-	generate-mock score load-runs gate estimate download-weights
+	generate-mock score load-runs gate estimate download-weights label-queue label-app export-labels
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -58,8 +58,8 @@ datasets: ## Freeze sampled datasets and canary_v1 with manifests and data cards
 	$(PY) adforge.datasets.canaries
 
 generate-mock:
-	$(PY) adforge.generate.run --model mock --gpu mock --dataset eval_test_v1
-	$(PY) adforge.generate.run --model mock --gpu mock --dataset train_pool_v1
+	for model in mock-a mock-b; do for ds in eval_test_v1 train_pool_v1; do \
+		$(PY) adforge.generate.run --model $$model --gpu mock --dataset $$ds || exit 1; done; done
 
 score: ## Rule checks on every generated ad and canary
 	$(PY) adforge.scoring.score
@@ -69,6 +69,15 @@ load-runs: ## dbt build of runs, generations, metrics, and cost marts, with test
 
 gate: ## Canary gate: every metric must catch its planted errors
 	$(PY) adforge.scoring.canary_gate
+
+label-queue: ## Build the rating queue (eval pairs, hidden gold pairs, blind repeats)
+	$(PY) adforge.labeling.queue
+
+label-app: ## Rating app at http://localhost:8000
+	$(UV) uvicorn adforge.labeling.app:app --port 8000
+
+export-labels: ## Write labels, repeats, and human verdicts CSVs to exports/
+	$(PY) adforge.labeling.export
 
 download-weights: ## Cache both models' weights in the Modal Volume (CPU only)
 	$(PY) adforge.generate.modal_runner download --model qwen3-4b

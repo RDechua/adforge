@@ -126,9 +126,9 @@ def write_parquet(rows: list[dict], path: Path) -> None:
     tmp.replace(path)
 
 
-def open_backend(run_config: dict):
-    if run_config["model_key"] == "mock":
-        return MockGenerator()
+def open_backend(run_config: dict, model: dict):
+    if model["family"] == "mock":
+        return MockGenerator(model["flaw_every"], salt=run_config["model_key"])
     from adforge.generate.modal_runner import ModalBackend
 
     return ModalBackend(run_config)
@@ -213,9 +213,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
     size = cfg["batch_size"]
     batches = [rows[i : i + size] for i in range(0, len(rows), size)]
     pending = [i for i in range(len(batches)) if not (run_dir / f"batch_{i}.parquet").exists()]
-    print(
-        f"run {run_id}: {model_key} on {gpu}, {dataset_version}, {len(pending)}/{len(batches)} batches to do"
-    )
+    print(f"run {run_id}: {model_key} on {gpu}, {dataset_version}, {len(pending)}/{len(batches)} batches to do")
     if not pending:
         summary = summarize(run_dir, run_config, model, run_id, len(batches), "success")
         (run_dir / "run.json").write_text(json.dumps(summary, indent=2))
@@ -225,8 +223,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
         n_requests = sum(len(batches[i]) for i in pending) * cfg["decoding"]["n"]
         estimate = estimate_cost.estimate(gpu, n_requests, tok_per_s=tok_per_s)
         print(
-            f"estimate: ~${estimate['est_cost_usd']:.2f} for {n_requests} ads "
-            f"({estimate['est_billed_s']:.0f}s billed)"
+            f"estimate: ~${estimate['est_cost_usd']:.2f} for {n_requests} ads ({estimate['est_billed_s']:.0f}s billed)"
         )
         if budget is not None and estimate["est_cost_usd"] > budget:
             print(f"over the ${budget:.2f} budget: not launching", file=sys.stderr)
@@ -237,13 +234,10 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
     started_at = datetime.now(UTC).isoformat(timespec="seconds")
     session_start = time.perf_counter()
     cold_start_s = None
-    backend = open_backend(run_config)
+    backend = open_backend(run_config, model)
     try:
         for i in pending:
-            batch = [
-                {"request_id": r["product_id"], "messages": build_messages(r["brief_text"])}
-                for r in batches[i]
-            ]
+            batch = [{"request_id": r["product_id"], "messages": build_messages(r["brief_text"])} for r in batches[i]]
             call_start = time.perf_counter()
             result = backend.generate(batch, sampling)
             check_device(gpu, result["device_name"])
@@ -263,10 +257,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
                 "vllm_version": result.get("vllm_version"),
             }
             (run_dir / f"batch_{i}.json").write_text(json.dumps(stats, indent=2))
-            print(
-                f"  batch {i}: {len(out_rows)} ads, {stats['output_tokens']} tokens "
-                f"in {stats['gen_seconds']:.1f}s"
-            )
+            print(f"  batch {i}: {len(out_rows)} ads, {stats['output_tokens']} tokens in {stats['gen_seconds']:.1f}s")
     finally:
         close = getattr(backend, "close", None)
         if close:

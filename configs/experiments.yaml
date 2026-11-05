@@ -39,10 +39,20 @@ models:
     params_b: 8.2
     license: apache-2.0
     chat_template_kwargs: {}
-  mock:
+  # Template ads for tests and the demo; they differ only in how often an ad breaks a rule.
+  mock-a:
     hf_repo: mock/template-ads
     revision: v1
     family: mock
     params_b: 0
     license: none
     chat_template_kwargs: {}
+    flaw_every: 12
+  mock-b:
+    hf_repo: mock/template-ads
+    revision: v1
+    family: mock
+    params_b: 0
+    license: none
+    chat_template_kwargs: {}
+    flaw_every: 4
