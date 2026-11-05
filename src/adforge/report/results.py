@@ -54,6 +54,7 @@ def gpu_cells(con: duckdb.DuckDBPyConnection, eval_dataset: str) -> list[dict]:
             "cold_start_s": round(r["cold_start_s"], 1),
             "usd_per_1k_all_in": round(r["usd_per_1k_ads_all_in"], 4),
             "usd_per_1k_steady": round(r["usd_per_1k_ads_steady"], 4),
+            "cost_is_actual": bool(r["cost_is_actual"]),
         }
         for r in sorted(rows, key=lambda r: (r["model_id"], r["gpu"]))
     ]

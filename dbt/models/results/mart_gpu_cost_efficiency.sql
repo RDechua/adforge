@@ -1,5 +1,6 @@
 -- Throughput and cost per run, priced at the rate valid when the run started.
--- All-in cost uses billed seconds (cold start included); steady state uses generation seconds only.
+-- All-in cost is Modal's actual bill for the run when it has been fetched (make spend), else billed
+-- seconds x rate; steady state is generation seconds x rate.
 with priced as (
     select
         r.*,
@@ -27,8 +28,9 @@ select
     gen_seconds,
     billed_seconds,
     usd_per_sec_all_in * 3600 as usd_per_hour_all_in,
-    billed_seconds * usd_per_sec_all_in as cost_usd_all_in,
+    actual_cost_usd is not null as cost_is_actual,
+    coalesce(actual_cost_usd, billed_seconds * usd_per_sec_all_in) as cost_usd_all_in,
     gen_seconds * usd_per_sec_all_in as cost_usd_steady,
-    1000 * billed_seconds * usd_per_sec_all_in / n_generations as usd_per_1k_ads_all_in,
+    1000 * coalesce(actual_cost_usd, billed_seconds * usd_per_sec_all_in) / n_generations as usd_per_1k_ads_all_in,
     1000 * gen_seconds * usd_per_sec_all_in / n_generations as usd_per_1k_ads_steady
 from priced

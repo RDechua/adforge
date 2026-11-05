@@ -21,8 +21,8 @@ sources:
               device_name_verified: 'VARCHAR', vllm_version: 'VARCHAR', dataset_version: 'VARCHAR',
               prompt_version: 'VARCHAR', decoding: 'VARCHAR', k_variants: 'INTEGER',
               cpu_cores: 'DOUBLE', mem_gib: 'DOUBLE', started_at: 'VARCHAR', finished_at: 'VARCHAR',
-              cold_start_s: 'DOUBLE', model_load_s: 'DOUBLE', n_sessions: 'INTEGER',
-              billed_seconds: 'DOUBLE', gen_seconds: 'DOUBLE', n_batches: 'INTEGER',
+              cold_start_s: 'DOUBLE', first_result_wait_s: 'DOUBLE', n_sessions: 'INTEGER',
+              billed_seconds: 'DOUBLE', actual_cost_usd: 'DOUBLE', gen_seconds: 'DOUBLE', n_batches: 'INTEGER',
               n_generations: 'INTEGER', prompt_tokens: 'BIGINT', output_tokens: 'BIGINT',
               gpu_util_mean: 'DOUBLE', gpu_util_max: 'DOUBLE', mem_used_gib_mean: 'DOUBLE',
               mem_used_gib_max: 'DOUBLE', power_w_mean: 'DOUBLE', power_w_max: 'DOUBLE'})

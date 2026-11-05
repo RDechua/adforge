@@ -49,6 +49,12 @@ def main() -> None:
     for item in items:
         key = apps.get(item["app_id"], "overhead")
         by_run[key] = by_run.get(key, 0.0) + item["cost_usd"]
+    for run_id, cost in by_run.items():
+        path = get_settings().runs_dir / run_id / "run.json"
+        if run_id != "overhead" and path.exists():
+            run = json.loads(path.read_text())
+            run["actual_cost_usd"] = round(cost, 6)
+            path.write_text(json.dumps(run, indent=2))
     total = sum(by_run.values())
     report = {"since": args.since, "total_usd": round(total, 4), "by_run": {k: round(v, 4) for k, v in by_run.items()}}
     out = get_settings().reports_dir / "spend_gpu.json"

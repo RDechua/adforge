@@ -163,6 +163,8 @@ def summarize(run_dir: Path, run_config: dict, model: dict, run_id: str, n_batch
     """run.json: flat fields only, so the warehouse can read every run with one declared schema."""
     batches = [json.loads(p.read_text()) for p in sorted(run_dir.glob("batch_*.json"))]
     sessions = [json.loads(line) for line in (run_dir / "sessions.jsonl").read_text().splitlines() if line]
+    run_json = run_dir / "run.json"
+    previous = json.loads(run_json.read_text()) if run_json.exists() else {}
     devices = sorted({b["device_name"] for b in batches})
     first = sessions[0] if sessions else {}
     return {
@@ -188,10 +190,14 @@ def summarize(run_dir: Path, run_config: dict, model: dict, run_id: str, n_batch
         "mem_gib": run_config["resources"]["memory_mib"] / 1024,
         "started_at": first.get("started_at"),
         "finished_at": sessions[-1]["finished_at"] if sessions else None,
-        "cold_start_s": first.get("cold_start_s"),
-        "model_load_s": batches[0].get("load_seconds") if batches else None,
+        # Container-side model load (weights, compile, CUDA graphs): excludes GPU queue time and image pull.
+        "cold_start_s": batches[0].get("load_seconds") if batches else None,
+        # Local time from the first call to its result minus generation: includes waiting for a GPU.
+        "first_result_wait_s": first.get("cold_start_s"),
         "n_sessions": len(sessions),
         "billed_seconds": sum(s["billed_seconds"] for s in sessions),
+        "modal_app_ids": [s["modal_app_id"] for s in sessions if s.get("modal_app_id")],
+        "actual_cost_usd": previous.get("actual_cost_usd"),
         "gen_seconds": sum(b["gen_seconds"] for b in batches),
         "n_batches": len(batches),
         "n_generations": sum(b["n_generations"] for b in batches),
