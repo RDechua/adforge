@@ -1,0 +1,17 @@
+# Ingestion settings. SQL-side settings (salts, sample sizes, brief template) live in dbt/dbt_project.yml.
+categories:
+  - All_Beauty
+  - Health_and_Personal_Care
+
+source:
+  name: amazon_reviews_2023
+  base_url: https://datarepo.eng.ucsd.edu/mcauley_group/data/amazon_2023/raw
+  meta_file: meta_categories/meta_{category}.jsonl.gz
+  reviews_file: review_categories/{category}.jsonl.gz
+
+ingest:
+  schema_version: 1
+  min_features: 3
+  min_rating_number: 20
+  reviews_per_product: 50
+  max_quarantine_share: 0.01
