@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: One row per product with its brief, eligibility, and brand-level split.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: split
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [train, dev, test]
+          - not_null:
+              config:
+                where: is_eligible
+      - name: brief_text
+        data_tests:
+          - not_null:
+              config:
+                where: is_eligible
+      - name: brief_hash
+        data_tests:
+          - not_null:
+              config:
+                where: is_eligible

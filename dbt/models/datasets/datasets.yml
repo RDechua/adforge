@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: ds_eval_test_v1
+    description: Held-out test-brand products for model comparison and human labels.
+    columns: &dataset_columns
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: brief_text
+        data_tests: [not_null]
+
+  - name: ds_eval_dev_v1
+    description: Dev-brand products for prompt checks, guideline examples, and canary hosts.
+    columns: *dataset_columns
+
+  - name: ds_train_pool_v1
+    description: Train-brand products whose ads become the training-set exports.
+    columns: *dataset_columns
