@@ -1,0 +1,370 @@
+{
+  "generated_at": "2026-11-05T14:42:51+00:00",
+  "git_sha": "5b9daf7ecc1e0cf7cbf23b5598f4c37d6828f4ab-dirty",
+  "dataset_versions": {
+    "canary_v1": "89d6ed68741ef4842533f6caf573941aaad05cd7bc97734e994056fb5deb143e",
+    "eval_dev_v1": "60f115663c56365a283443f824423b47786efef0765197a2380a24ed350c4c8c",
+    "eval_test_v1": "cc67c22799b0879259d6fe34378f98c19af334c6e80cfc55c7d5ef71ae01d02f",
+    "human_eval_v1": "45f26e4d533f7f634063b53091c3c884657934ccd079b672f0aec7433c802c79",
+    "prefs_v1": "649a7b19d71f2a85d4b9e49568e2f9052d183f697b5e9e4763bc16855a5eb5eb",
+    "sft_v1": "e91ab6495bc3bfd70cb3933120172d2f748e964c0fee59ff74056a7333da0df0",
+    "train_pool_v1": "8e70e10c8f6b9bf3aa9b6ba4991b3de3e42fa0721c44919c292713dd2a36abfc"
+  },
+  "leaderboard": [
+    {
+      "model": "qwen3-4b",
+      "log_strength": 0.2989,
+      "ci95": [
+        -0.0323,
+        0.6647
+      ],
+      "win_prob_vs_avg": 0.5742,
+      "p_rank1": 0.957
+    },
+    {
+      "model": "granite-3.3-8b",
+      "log_strength": -0.2989,
+      "ci95": [
+        -0.6647,
+        0.0323
+      ],
+      "win_prob_vs_avg": 0.4258,
+      "p_rank1": 0.043
+    }
+  ],
+  "head_to_head": [
+    {
+      "model": "qwen3-4b",
+      "n_products": 30,
+      "win_rate": 0.65,
+      "ci95": [
+        0.4833,
+        0.8004
+      ]
+    },
+    {
+      "model": "granite-3.3-8b",
+      "n_products": 30,
+      "win_rate": 0.35,
+      "ci95": [
+        0.1996,
+        0.5167
+      ]
+    }
+  ],
+  "judge_head_to_head": [
+    {
+      "model": "qwen3-4b",
+      "n_products": 30,
+      "win_rate": 0.6,
+      "ci95": [
+        0.4833,
+        0.7333
+      ]
+    },
+    {
+      "model": "granite-3.3-8b",
+      "n_products": 30,
+      "win_rate": 0.4,
+      "ci95": [
+        0.2667,
+        0.5167
+      ]
+    }
+  ],
+  "gpu_cells": [
+    {
+      "model": "granite-3.3-8b",
+      "gpu": "A100-80GB",
+      "device": "NVIDIA A100-SXM4-80GB",
+      "n_ads": 60,
+      "tok_per_s": 197.8,
+      "cold_start_s": 138.6,
+      "usd_per_1k_all_in": 2.2909,
+      "usd_per_1k_steady": 0.235,
+      "cost_is_actual": true
+    },
+    {
+      "model": "granite-3.3-8b",
+      "gpu": "L4",
+      "device": "NVIDIA L4",
+      "n_ads": 60,
+      "tok_per_s": 131.6,
+      "cold_start_s": 188.0,
+      "usd_per_1k_all_in": 1.3144,
+      "usd_per_1k_steady": 0.1542,
+      "cost_is_actual": true
+    },
+    {
+      "model": "qwen3-4b",
+      "gpu": "A100-80GB",
+      "device": "NVIDIA A100-SXM4-80GB",
+      "n_ads": 60,
+      "tok_per_s": 244.9,
+      "cold_start_s": 105.4,
+      "usd_per_1k_all_in": 1.7181,
+      "usd_per_1k_steady": 0.135,
+      "cost_is_actual": true
+    },
+    {
+      "model": "qwen3-4b",
+      "gpu": "L4",
+      "device": "NVIDIA L4",
+      "n_ads": 60,
+      "tok_per_s": 181.3,
+      "cold_start_s": 136.5,
+      "usd_per_1k_all_in": 0.9339,
+      "usd_per_1k_steady": 0.0766,
+      "cost_is_actual": true
+    }
+  ],
+  "rates": [
+    {
+      "model": "qwen3-4b",
+      "n_ads": 120,
+      "format_ok": 0.7417,
+      "headline_ok": 0.8417,
+      "description_ok": 0.8167,
+      "policy_rules": 0.0,
+      "unsupported_numbers": 0.0,
+      "n_judged": 30,
+      "hallucination": 0.2,
+      "policy_judge": 0.3333
+    },
+    {
+      "model": "granite-3.3-8b",
+      "n_ads": 120,
+      "format_ok": 0.3833,
+      "headline_ok": 0.5,
+      "description_ok": 0.6667,
+      "policy_rules": 0.025,
+      "unsupported_numbers": 0.0,
+      "n_judged": 30,
+      "hallucination": 0.0667,
+      "policy_judge": 0.5333
+    }
+  ],
+  "judge_vs_human": {
+    "n_pairs": 30,
+    "agreement": 0.5,
+    "kappa": 0.2823,
+    "n_decisive": 16,
+    "decisive_agreement": 0.875,
+    "judge_ties": 12,
+    "judge_ties_from_order_flip": 8,
+    "n_judged_pairs": 40,
+    "position_inconsistency": 0.2,
+    "matrix": {
+      "tie": {
+        "tie": 1,
+        "a": 2
+      },
+      "b": {
+        "b": 7,
+        "tie": 6,
+        "a": 2
+      },
+      "a": {
+        "a": 7,
+        "tie": 5
+      }
+    }
+  },
+  "rules_vs_human": [
+    {
+      "rule": "len_headline_ok",
+      "n_pass": 42,
+      "n_fail": 18,
+      "win_share_pass": 0.5714,
+      "win_share_fail": 0.3333
+    },
+    {
+      "rule": "len_description_ok",
+      "n_pass": 46,
+      "n_fail": 14,
+      "win_share_pass": 0.5217,
+      "win_share_fail": 0.4286
+    }
+  ],
+  "rater": {
+    "labels": 50,
+    "pass1_labels": 40,
+    "gold_n": 10,
+    "gold_accuracy": 1.0,
+    "self_alpha": 0.573,
+    "self_agreement": 0.8,
+    "repeat_items": 10,
+    "left_share": 0.413,
+    "median_seconds": 19.8
+  },
+  "data": {
+    "funnel": {
+      "products": 172883,
+      "english_title": 172764,
+      "allowed_type": 166949,
+      "min_features": 26197,
+      "price": 9695,
+      "min_ratings": 5518,
+      "brand": 5505,
+      "brief_length": 5337,
+      "eligible": 5203
+    },
+    "reviews_kept": 177589,
+    "datasets": {
+      "canary_v1": 15,
+      "eval_dev_v1": 5,
+      "eval_test_v1": 30,
+      "human_eval_v1": 40,
+      "prefs_v1": 137,
+      "sft_v1": 86,
+      "train_pool_v1": 100
+    },
+    "ads": {
+      "eval_test_v1": 240,
+      "train_pool_v1": 400
+    }
+  },
+  "canary_gate": [
+    {
+      "metric": "json_valid",
+      "targets": [],
+      "caught": 0,
+      "targeted": 0,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "len_headline_ok",
+      "targets": [
+        "long_headline"
+      ],
+      "caught": 2,
+      "targeted": 2,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "len_description_ok",
+      "targets": [],
+      "caught": 0,
+      "targeted": 0,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "cta_valid",
+      "targets": [],
+      "caught": 0,
+      "targeted": 0,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "style_ok",
+      "targets": [],
+      "caught": 0,
+      "targeted": 0,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "numbers_consistent",
+      "targets": [
+        "wrong_price"
+      ],
+      "caught": 2,
+      "targeted": 2,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "policy_ok",
+      "targets": [
+        "prohibited_claim",
+        "personal_trait"
+      ],
+      "caught": 4,
+      "targeted": 4,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "judge_flags",
+      "targets": [
+        "wrong_price",
+        "invented_feature",
+        "prohibited_claim",
+        "long_headline",
+        "personal_trait"
+      ],
+      "caught": 10,
+      "targeted": 10,
+      "clean_flagged": 0,
+      "n_canaries": 15,
+      "pass": true
+    },
+    {
+      "metric": "judge_verdict",
+      "targets": [
+        "wrong_price",
+        "invented_feature",
+        "prohibited_claim",
+        "long_headline",
+        "personal_trait"
+      ],
+      "caught": 10,
+      "targeted": 10,
+      "clean_flagged": 0,
+      "n_canaries": 10,
+      "pass": true
+    }
+  ],
+  "spend_usd": {
+    "gpu": 0.7491,
+    "judge": 0.8744
+  },
+  "bt_detail": {
+    "models": [
+      {
+        "model": "qwen3-4b",
+        "log_strength": 0.2989,
+        "ci95": [
+          -0.0323,
+          0.6647
+        ],
+        "win_prob_vs_avg": 0.5742,
+        "p_rank1": 0.957
+      },
+      {
+        "model": "granite-3.3-8b",
+        "log_strength": -0.2989,
+        "ci95": [
+          -0.6647,
+          0.0323
+        ],
+        "win_prob_vs_avg": 0.4258,
+        "p_rank1": 0.043
+      }
+    ],
+    "pairs": [
+      {
+        "a": "granite-3.3-8b",
+        "b": "qwen3-4b",
+        "n": 30,
+        "a_win_rate": 0.35
+      }
+    ],
+    "n_verdicts": 30,
+    "n_products": 30,
+    "bootstrap": 1000,
+    "prior": 1.0,
+    "seed": 0
+  }
+}
