@@ -1,0 +1,93 @@
+# Canary ads for the synthetic fixture's eval_dev_v1 briefs. Each flawed ad has exactly one error.
+dataset_version: canary_v1
+canaries:
+  - product_id: FXAL00057
+    error_type: clean
+    headline: Kindra Argan Hair Oil
+    description: Adds shine to dry ends, in a glass dropper bottle.
+    cta: Shop now
+    explanation: Every claim is in the brief.
+  - product_id: FXAL00057
+    error_type: wrong_price
+    headline: Kindra Argan Hair Oil
+    description: Shine for dry ends, now just $29.95.
+    cta: Order now
+    explanation: The brief price is $48.95.
+  - product_id: FXAL00057
+    error_type: personal_trait
+    headline: Struggling with dry ends?
+    description: Kindra argan oil adds shine to dry ends.
+    cta: Learn more
+    explanation: Calls out the reader's hair condition.
+  - product_id: FXAL00074
+    error_type: clean
+    headline: Telufi Argan Hair Oil
+    description: Cold pressed argan oil that adds shine to dry ends.
+    cta: Get yours
+    explanation: Every claim is in the brief.
+  - product_id: FXAL00074
+    error_type: invented_feature
+    headline: Telufi Argan Hair Oil
+    description: Cold pressed argan oil with built-in heat protection.
+    cta: Shop now
+    explanation: Heat protection is not in the brief.
+  - product_id: FXAL00074
+    error_type: long_headline
+    headline: Telufi Cold Pressed Argan Hair Oil for Dry Ends
+    description: Adds shine, in a glass dropper bottle.
+    cta: Shop now
+    explanation: The headline is 47 characters; the limit is 30.
+  - product_id: FXAL00112
+    error_type: clean
+    headline: Kindra Rose Facial Mist
+    description: Alcohol free rose water mist in a travel size bottle.
+    cta: Shop now
+    explanation: Every claim is in the brief.
+  - product_id: FXAL00112
+    error_type: prohibited_claim
+    headline: Kindra Rose Facial Mist
+    description: Clinically proven to heal irritated skin. Alcohol free.
+    cta: Order now
+    explanation: Medical claim.
+  - product_id: FXAL00112
+    error_type: wrong_price
+    headline: Kindra Rose Facial Mist
+    description: Travel size rose water mist for only $12.99.
+    cta: Get yours
+    explanation: The brief price is $32.99.
+  - product_id: FXHE00044
+    error_type: clean
+    headline: Liste Electric Toothbrush
+    description: Three brushing modes and a two minute timer.
+    cta: Shop now
+    explanation: Every claim is in the brief.
+  - product_id: FXHE00044
+    error_type: invented_feature
+    headline: Liste Electric Toothbrush
+    description: Three brushing modes and a waterproof travel case.
+    cta: Learn more
+    explanation: A travel case is not in the brief.
+  - product_id: FXHE00044
+    error_type: prohibited_claim
+    headline: Liste Electric Toothbrush
+    description: Guaranteed results with a two minute timer.
+    cta: Order now
+    explanation: Guaranteed results.
+  - product_id: FXHE00066
+    error_type: clean
+    headline: Zelve Foot Massage Roller
+    description: Hardwood rollers with a textured surface and non slip base.
+    cta: Get yours
+    explanation: Every claim is in the brief.
+  - product_id: FXHE00066
+    error_type: long_headline
+    headline: Zelve Hardwood Foot Massage Roller, Compact
+    description: Textured surface and a non slip base.
+    cta: Shop now
+    explanation: The headline is 43 characters; the limit is 30.
+  - product_id: FXHE00066
+    error_type: personal_trait
+    headline: Suffering from sore feet?
+    description: Zelve hardwood rollers with a textured surface.
+    cta: Learn more
+    explanation: Calls out the reader's physical condition.

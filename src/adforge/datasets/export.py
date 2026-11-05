@@ -54,6 +54,7 @@ def export_table(
     source_model: str,
     salt: str | None,
     card_spec: dict | None = None,
+    stratum_column: str = "category",
 ) -> dict:
     folder = dataset_dir(settings, dataset_version)
     data_path = folder / "data.parquet"
@@ -78,14 +79,15 @@ def export_table(
 
     folder.mkdir(parents=True, exist_ok=True)
     con.execute(f"copy ({query} order by {id_column}) to '{data_path}' (format parquet)")
-    strata = con.execute(f"select category, count(*) from ({query}) group by 1 order by 1").fetchall()
+    strata = con.execute(f"select {stratum_column}, count(*) from ({query}) group by 1 order by 1").fetchall()
     name, version = split_version(dataset_version)
     manifest = {
         "name": name,
         "version": version,
         "dataset_version": dataset_version,
         "row_count": len(ids),
-        "rows_per_stratum": {category: n for category, n in strata},
+        "stratum_column": stratum_column,
+        "rows_per_stratum": dict(strata),
         "id_column": id_column,
         "content_hash": new_hash,
         "source_model": source_model,
