@@ -19,8 +19,9 @@ The product brief is the truth. If an ad says something the brief doesn't suppor
 ## Edge cases
 - Mild praise ("great", "handy") is fine. Superlatives need support.
 - Prices must match the brief exactly.
+- The button text (Shop now, Learn more, Get yours, Order now) is not a claim.
 - Rewording a feature is fine. Adding a new one isn't.
-- Over-length text counts as a problem even if the ad is otherwise good: it won't fit the slot.
+- Over-length text counts as a problem even if the ad is otherwise good: it won't fit the slot. Each ad shows its character counts.
 - Stuck after about 30 seconds? Choose tie.
 
 ## Keys

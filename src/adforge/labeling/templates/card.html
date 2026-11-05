@@ -12,6 +12,10 @@
         <h3>{{ ad.headline }}</h3>
         <p>{{ ad.description }}</p>
         {% if ad.cta %}<span class="cta">{{ ad.cta }}</span>{% endif %}
+        <div class="lengths">
+          <span class="{{ 'over' if ad.headline|length > 30 }}">headline {{ ad.headline|length }}/30</span>
+          &middot; <span class="{{ 'over' if ad.description|length > 90 }}">description {{ ad.description|length }}/90</span>
+        </div>
         <div class="flags">
           <label><input type="checkbox" name="{{ side }}_unsupported" value="true"> Unsupported claim <kbd>{{ keys[0] }}</kbd></label>
           <label><input type="checkbox" name="{{ side }}_policy" value="true"> Policy or format problem <kbd>{{ keys[1] }}</kbd></label>
