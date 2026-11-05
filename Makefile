@@ -13,7 +13,7 @@ DBT_ARGS += --target-path ../build/demo/dbt/target --log-path build/demo/dbt/log
 endif
 
 .PHONY: help setup check lint format sqllint test check-env fixture demo ingest build datasets \
-	generate-mock score load-runs gate estimate download-weights label-queue label-app export-labels
+	generate-mock score load-runs gate estimate download-weights label-queue label-app export-labels report spend
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,7 +45,7 @@ fixture: ## Regenerate the synthetic fixture in tests/fixtures/
 
 demo: ## Whole pipeline on the synthetic fixture with the mock generator (no GPU, network, or keys)
 	rm -rf build/demo
-	$(MAKE) ingest build datasets generate-mock score load-runs gate TARGET=fixture
+	$(MAKE) ingest build datasets generate-mock score load-runs gate report TARGET=fixture
 
 ingest: ## Download (full) or copy (fixture) raw files and convert them to Parquet
 	$(PY) adforge.ingest
@@ -78,6 +78,12 @@ label-app: ## Rating app at http://localhost:8000
 
 export-labels: ## Write labels, repeats, and human verdicts CSVs to exports/
 	$(PY) adforge.labeling.export
+
+report: ## Regenerate results.json, charts, and the README results section
+	$(PY) adforge.report
+
+spend: ## Actual Modal spend from the billing report (needs network)
+	$(PY) adforge.generate.spend --since 2026-11-05
 
 download-weights: ## Cache both models' weights in the Modal Volume (CPU only)
 	$(PY) adforge.generate.modal_runner download --model qwen3-4b

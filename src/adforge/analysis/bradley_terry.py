@@ -97,29 +97,21 @@ def percentile(xs, q):
     return xs[lo] + (xs[hi] - xs[lo]) * (pos - lo)
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("input", type=Path)
-    ap.add_argument("--bootstrap", type=int, default=1000)
-    ap.add_argument("--prior", type=float, default=1.0)
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", type=Path)
-    args = ap.parse_args()
-
-    verdicts = clean(read_rows(args.input))
+def rank(verdicts, bootstrap: int = 1000, prior: float = 1.0, seed: int = 0) -> dict:
+    """Point fit plus product-level bootstrap. verdicts: (product_id, model_a, model_b, outcome) tuples."""
     models = sorted({v[1] for v in verdicts} | {v[2] for v in verdicts})
-    point = fit(verdicts, models, args.prior)
+    point = fit(verdicts, models, prior)
 
     by_product = defaultdict(list)
     for v in verdicts:
         by_product[v[0]].append(v)
     products = sorted(by_product)
-    rng = random.Random(args.seed)
+    rng = random.Random(seed)
     samples = {m: [] for m in models}
     rank1 = {m: 0 for m in models}
-    for _ in range(args.bootstrap):
+    for _ in range(bootstrap):
         draw = [v for p in rng.choices(products, k=len(products)) for v in by_product[p]]
-        s = fit(draw, models, args.prior)
+        s = fit(draw, models, prior)
         for m in models:
             samples[m].append(s[m])
         rank1[max(s, key=s.get)] += 1
@@ -131,10 +123,10 @@ def main() -> int:
                 "model": m,
                 "log_strength": round(point[m], 4),
                 "ci95": [round(percentile(samples[m], 0.025), 4), round(percentile(samples[m], 0.975), 4)]
-                if args.bootstrap
+                if bootstrap
                 else None,
                 "win_prob_vs_avg": round(1 / (1 + math.exp(-point[m])), 4),
-                "p_rank1": round(rank1[m] / args.bootstrap, 4) if args.bootstrap else None,
+                "p_rank1": round(rank1[m] / bootstrap, 4) if bootstrap else None,
             }
         )
 
@@ -146,25 +138,40 @@ def main() -> int:
         pairs[key][1] += s if a == key[0] else 1.0 - s
     pair_rows = [{"a": a, "b": b, "n": c, "a_win_rate": round(sw / c, 4)} for (a, b), (c, sw) in sorted(pairs.items())]
 
-    result = {
+    return {
         "models": rows,
         "pairs": pair_rows,
         "n_verdicts": len(verdicts),
         "n_products": len(products),
-        "bootstrap": args.bootstrap,
-        "prior": args.prior,
-        "seed": args.seed,
+        "bootstrap": bootstrap,
+        "prior": prior,
+        "seed": seed,
     }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("input", type=Path)
+    ap.add_argument("--bootstrap", type=int, default=1000)
+    ap.add_argument("--prior", type=float, default=1.0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", type=Path)
+    args = ap.parse_args()
+
+    verdicts = clean(read_rows(args.input))
+    result = rank(verdicts, args.bootstrap, args.prior, args.seed)
     if args.out:
         args.out.write_text(json.dumps(result, indent=2))
 
     print("| model | log-strength | 95% CI | P(beat avg) | P(rank 1) |")
     print("| --- | --- | --- | --- | --- |")
-    for r in rows:
+    for r in result["models"]:
         ci = f"[{r['ci95'][0]:+.2f}, {r['ci95'][1]:+.2f}]" if r["ci95"] else "-"
         p1 = f"{r['p_rank1']:.2f}" if r["p_rank1"] is not None else "-"
         print(f"| {r['model']} | {r['log_strength']:+.2f} | {ci} | {r['win_prob_vs_avg']:.2f} | {p1} |")
-    print(f"\n{len(verdicts)} verdicts over {len(products)} products, {args.bootstrap} bootstrap resamples.")
+    print(
+        f"\n{result['n_verdicts']} verdicts over {result['n_products']} products, {args.bootstrap} bootstrap resamples."
+    )
     return 0
 
 
