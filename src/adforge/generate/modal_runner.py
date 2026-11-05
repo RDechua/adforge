@@ -23,6 +23,7 @@ class ModalBackend:
         self._output.__enter__()
         self._run = app.run()
         self._run.__enter__()
+        self.app_id = app.app_id
         cls = Generator.with_options(
             gpu=modal_gpu,
             cpu=resources["cpu"],
@@ -38,7 +39,10 @@ class ModalBackend:
         )
 
     def generate(self, batch: list[dict], sampling: dict) -> dict:
-        return self._generator.generate.remote(batch, sampling)
+        result = self._generator.generate.remote(batch, sampling)
+        if "error" in result:
+            raise RuntimeError(f"model failed to load on {result['device_name']}:\n{result['error']}")
+        return result
 
     def close(self) -> None:
         self._run.__exit__(None, None, None)

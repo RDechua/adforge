@@ -9,6 +9,7 @@ section ever includes a download.
 import json
 import threading
 import time
+import traceback
 
 import modal
 
@@ -27,6 +28,9 @@ image = (
             # Plain HTTP downloads resume partial files; the Xet backend stalled on a large shard.
             "HF_HUB_DISABLE_XET": "1",
             "VLLM_NO_USAGE_STATS": "1",
+            # FlashInfer's sampler compiles a kernel on first use, which needs the CUDA toolkit
+            # this slim image doesn't have; vLLM falls back to its PyTorch sampler.
+            "VLLM_USE_FLASHINFER_SAMPLER": "0",
         }
     )
     .add_local_python_source("adforge")
@@ -96,6 +100,16 @@ class Generator:
 
     @modal.enter()
     def load(self) -> None:
+        # A failure here is returned to the caller by generate() instead of raised: a container
+        # that fails during startup gets retried by Modal, and each retry is billed GPU time.
+        self.load_error = None
+        self.device_name = "unknown"
+        try:
+            self._load()
+        except Exception:
+            self.load_error = traceback.format_exc()
+
+    def _load(self) -> None:
         import torch
         import vllm
 
@@ -119,6 +133,8 @@ class Generator:
 
     @modal.method()
     def generate(self, batch: list[dict], sampling: dict) -> dict:
+        if self.load_error:
+            return {"error": self.load_error, "device_name": self.device_name}
         from vllm import SamplingParams
         from vllm.sampling_params import StructuredOutputsParams
 

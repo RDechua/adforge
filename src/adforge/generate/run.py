@@ -270,6 +270,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
             "wall_seconds": wall,
             # Upper bound: Modal bills container uptime, which this wall clock contains, plus idle scaledown.
             "billed_seconds": 0.0 if gpu == "mock" else wall + cfg["resources"]["scaledown_window_s"],
+            "modal_app_id": getattr(backend, "app_id", None),
             "git_sha": sha,
         }
         with (run_dir / "sessions.jsonl").open("a") as f:
