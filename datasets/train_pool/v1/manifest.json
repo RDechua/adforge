@@ -1,0 +1,17 @@
+{
+  "name": "train_pool",
+  "version": 1,
+  "dataset_version": "train_pool_v1",
+  "row_count": 100,
+  "stratum_column": "category",
+  "rows_per_stratum": {
+    "All_Beauty": 50,
+    "Health_and_Personal_Care": 50
+  },
+  "id_column": "product_id",
+  "content_hash": "8e70e10c8f6b9bf3aa9b6ba4991b3de3e42fa0721c44919c292713dd2a36abfc",
+  "source_model": "ds_train_pool_v1",
+  "salt": "adforge-sample-v1",
+  "git_sha": "b5ef0fa40d4720967f3f0ba512f9a2110c3839c7-dirty",
+  "created_at": "2026-11-05T12:28:37+00:00"
+}

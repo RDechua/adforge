@@ -1,0 +1,93 @@
+# Canary ads on the eval_dev_v1 briefs. Each flawed ad has exactly one error.
+dataset_version: canary_v1
+canaries:
+  - product_id: B001D29JYW
+    error_type: clean
+    headline: Helen Of Troy Mini Brush Irons
+    description: A 3-pack of 1/2 inch brush irons with high and low heat settings.
+    cta: Shop now
+    explanation: Every claim is in the brief.
+  - product_id: B001D29JYW
+    error_type: wrong_price
+    headline: Helen Of Troy Brush Irons
+    description: Three mini brush irons with a cool tip, now only $39.99.
+    cta: Order now
+    explanation: The brief price is $50.40.
+  - product_id: B001D29JYW
+    error_type: long_headline
+    headline: Helen Of Troy Professional Mini Brush Iron 3-Pack
+    description: Smooth, tight curls and waves with a cool tip for control.
+    cta: Shop now
+    explanation: The headline is 49 characters; the limit is 30.
+  - product_id: B010ULGEEE
+    error_type: clean
+    headline: Maxfeel Silk Sleep Cap
+    description: Mulberry silk cap that keeps your hair neat while you sleep.
+    cta: Get yours
+    explanation: Every claim is in the brief.
+  - product_id: B010ULGEEE
+    error_type: personal_trait
+    headline: Struggling with frizzy hair?
+    description: This mulberry silk sleep cap keeps hair neat overnight.
+    cta: Learn more
+    explanation: Calls out the reader's hair.
+  - product_id: B010ULGEEE
+    error_type: invented_feature
+    headline: Maxfeel Silk Sleep Cap
+    description: Mulberry silk cap with a built-in cooling gel lining.
+    cta: Shop now
+    explanation: A cooling gel lining is not in the brief.
+  - product_id: B015MDWBSI
+    error_type: clean
+    headline: Evil Eye Oil, Juniper Scent
+    description: Handmade in Ferndale, Michigan, in a 10 ml dropper bottle.
+    cta: Shop now
+    explanation: Every claim is in the brief.
+  - product_id: B015MDWBSI
+    error_type: prohibited_claim
+    headline: Witches Brew Evil Eye Oil
+    description: Guaranteed to ward off bad luck. Juniper scent, 10 ml bottle.
+    cta: Order now
+    explanation: Guaranteed results.
+  - product_id: B015MDWBSI
+    error_type: wrong_price
+    headline: Witches Brew Evil Eye Oil
+    description: Juniper scented oil in a 10 ml dropper bottle for $8.50.
+    cta: Get yours
+    explanation: The brief price is $12.10.
+  - product_id: B08LCJMXFT
+    error_type: clean
+    headline: Bacophy Compression Socks
+    description: 2 pairs of open toe calf socks with durable zippers.
+    cta: Shop now
+    explanation: Every claim is in the brief.
+  - product_id: B08LCJMXFT
+    error_type: prohibited_claim
+    headline: Bacophy Compression Socks
+    description: Clinically proven to cure varicose veins. 2 pairs, open toe.
+    cta: Order now
+    explanation: Medical cure claim.
+  - product_id: B08LCJMXFT
+    error_type: long_headline
+    headline: Bacophy Open Toe Zipper Compression Calf Socks
+    description: 2 pairs with durable, pinch-resistant zippers.
+    cta: Shop now
+    explanation: The headline is 46 characters; the limit is 30.
+  - product_id: B08LXJYHSN
+    error_type: clean
+    headline: Curly Girl Mist Spray Bottle
+    description: Refillable bottles with an ultra fine, extended mist.
+    cta: Get yours
+    explanation: Every claim is in the brief.
+  - product_id: B08LXJYHSN
+    error_type: invented_feature
+    headline: Curly Girl Mist Spray Bottle
+    description: Refillable mister with a built-in water filter for curls.
+    cta: Learn more
+    explanation: A water filter is not in the brief.
+  - product_id: B08LXJYHSN
+    error_type: personal_trait
+    headline: Suffering from dry curls?
+    description: Curly Girl bottles give an ultra fine mist to refresh curls.
+    cta: Shop now
+    explanation: Calls out the reader's hair.

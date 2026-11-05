@@ -1,0 +1,21 @@
+{
+  "name": "canary",
+  "version": 1,
+  "dataset_version": "canary_v1",
+  "row_count": 15,
+  "stratum_column": "error_type",
+  "rows_per_stratum": {
+    "clean": 5,
+    "invented_feature": 2,
+    "long_headline": 2,
+    "personal_trait": 2,
+    "prohibited_claim": 2,
+    "wrong_price": 2
+  },
+  "id_column": "canary_id",
+  "content_hash": "89d6ed68741ef4842533f6caf573941aaad05cd7bc97734e994056fb5deb143e",
+  "source_model": "configs/canaries_v1.yaml",
+  "salt": null,
+  "git_sha": "b5ef0fa40d4720967f3f0ba512f9a2110c3839c7-dirty",
+  "created_at": "2026-11-05T12:29:32+00:00"
+}
