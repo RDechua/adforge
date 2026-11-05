@@ -1,14 +1,28 @@
-"""Render the README's results section from results.json, between two marker comments,
-so no number in the README is ever typed by hand."""
+"""Render README.md from README.md.j2 and results.json, so no number in the README is typed by hand.
+
+The prose is written for this run; every number in it comes from results.json, and the
+template fails on any missing field instead of printing a blank.
+"""
 
 from pathlib import Path
 
-START = "<!-- results:start -->"
-END = "<!-- results:end -->"
+import jinja2
+
+from adforge import config
+
+TEMPLATE = Path(__file__).with_name("README.md.j2")
 
 
 def pct(x: float | None) -> str:
     return "-" if x is None else f"{100 * x:.0f}%"
+
+
+def usd(x: float | None) -> str:
+    return "-" if x is None else f"${x:.2f}"
+
+
+def num(x: int) -> str:
+    return f"{x:,}"
 
 
 def ci(pair: list[float] | None, fmt: str = "{:.0%}") -> str:
@@ -21,16 +35,61 @@ def table(header: list[str], rows: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
+def by_model(rows: list[dict]) -> dict[str, dict]:
+    return {x["model"]: x for x in rows}
+
+
+def facts(r: dict) -> dict:
+    """The numbers the README prose cites, picked out of results.json."""
+    display = {k: v["display_name"] for k, v in config.load("experiments")["models"].items()}
+    names = {h["model"]: display.get(h["model"], h["model"]) for h in r["head_to_head"]}
+    ranked = sorted(r["head_to_head"], key=lambda h: -h["win_rate"])
+    cells = sorted(r["gpu_cells"], key=lambda c: c["usd_per_1k_all_in"])
+    gate = r["canary_gate"]
+    return {
+        "name": names,
+        "top": ranked[0]["model"],
+        "other": ranked[-1]["model"],
+        "h2h": by_model(r["head_to_head"]),
+        "board": by_model(r["leaderboard"]),
+        "rates": by_model(r["rates"]),
+        "cheapest": cells[0],
+        "priciest": cells[-1],
+        "startup_share": 1 - cells[0]["usd_per_1k_steady"] / cells[0]["usd_per_1k_all_in"],
+        "n_models": len({c["model"] for c in cells}),
+        "n_gpus": len({c["gpu"] for c in cells}),
+        "headline_rule": next(x for x in r["rules_vs_human"] if x["rule"] == "len_headline_ok"),
+        "n_rules": sum(not g["metric"].startswith("judge") for g in gate),
+        "gate_passed": sum(g["pass"] for g in gate),
+        "gate_n": len(gate),
+        "n_canaries": max(g["n_canaries"] for g in gate),
+        "judge_model": config.load("judge")["model"],
+    }
+
+
+def model_table(r: dict, names: dict[str, str]) -> str:
+    """One column per model: the headline comparison."""
+    models = [h["model"] for h in r["head_to_head"]]
+    h2h, judge, board, rates = (by_model(r[k]) for k in ("head_to_head", "judge_head_to_head", "leaderboard", "rates"))
+    l4 = {c["model"]: c for c in r["gpu_cells"] if c["gpu"] == "L4"}
+    rows = [
+        ["Human win rate (95% CI)", *(f"**{pct(h2h[m]['win_rate'])}** ({ci(h2h[m]['ci95'])})" for m in models)],
+        ["Judge win rate (95% CI)", *(f"{pct(judge[m]['win_rate'])} ({ci(judge[m]['ci95'])})" for m in models)],
+        ["Ranked first in bootstrap resamples", *(pct(board[m]["p_rank1"]) for m in models)],
+        ["Headline within 30 characters", *(pct(rates[m]["headline_ok"]) for m in models)],
+        ["Description within 90 characters", *(pct(rates[m]["description_ok"]) for m in models)],
+        ["Unsupported claim (judge)", *(pct(rates[m]["hallucination"]) for m in models)],
+        ["Policy or format problem (judge)", *(pct(rates[m]["policy_judge"]) for m in models)],
+        ["Cost per 1,000 ads on L4, all-in", *(usd(l4[m]["usd_per_1k_all_in"]) for m in models)],
+    ]
+    return table(["", *(names.get(m, m) for m in models)], rows)
+
+
 def render(r: dict) -> str:
+    """The detailed tables and lines at the end of the results section."""
     parts = []
-    if r["head_to_head"]:
-        parts.append("**Head to head (human labels, pass 1, gold pairs excluded)**\n")
-        parts.append(table(
-            ["Model", "Products", "Win rate", "95% CI (product bootstrap)"],
-            [[h["model"], str(h["n_products"]), pct(h["win_rate"]), ci(h["ci95"])] for h in r["head_to_head"]],
-        ))  # fmt: skip
     if r["gpu_cells"]:
-        parts.append("**Throughput and cost on the eval set**\n")
+        parts.append("**Throughput and cost on the eval set**")
         parts.append(table(
             ["Model", "GPU", "Verified device", "Output tok/s", "Cold start (s)", "$ / 1K ads all-in",
              "$ / 1K ads steady"],
@@ -38,18 +97,20 @@ def render(r: dict) -> str:
               f"${c['usd_per_1k_all_in']:.2f}", f"${c['usd_per_1k_steady']:.3f}"] for c in r["gpu_cells"]],
         ))  # fmt: skip
     if r["rates"]:
-        parts.append("**Ad quality rates on the eval set**\n")
+        parts.append("**Ad quality rates on the eval set**")
         parts.append(table(
-            ["Model", "Ads", "Format OK", "Unsupported numbers", "Policy (rules)", "Hallucination (judge)",
-             "Policy (judge)"],
-            [[x["model"], str(x["n_ads"]), pct(x["format_ok"]), pct(x["unsupported_numbers"]), pct(x["policy_rules"]),
-              pct(x["hallucination"]), pct(x["policy_judge"])] for x in r["rates"]],
+            ["Model", "Ads", "Format OK", "Headline OK", "Description OK", "Unsupported numbers", "Policy (rules)",
+             "Judged ads", "Unsupported claim (judge)", "Policy (judge)"],
+            [[x["model"], str(x["n_ads"]), pct(x["format_ok"]), pct(x["headline_ok"]), pct(x["description_ok"]),
+              pct(x["unsupported_numbers"]), pct(x["policy_rules"]), str(x["n_judged"]), pct(x["hallucination"]),
+              pct(x["policy_judge"])] for x in r["rates"]],
         ))  # fmt: skip
     j = r["judge_vs_human"]
     if j and j["n_pairs"]:
         parts.append(
             f"**Judge vs human:** agreement {pct(j['agreement'])} on {j['n_pairs']} eval pairs, "
-            f"Cohen's kappa {j['kappa']:.2f}; the judge changed its verdict when the ads swapped places on "
+            f"Cohen's kappa {j['kappa']:.2f}; {pct(j['decisive_agreement'])} on the {j['n_decisive']} pairs where "
+            f"both picked a winner. The judge changed its verdict when the ads swapped places on "
             f"{pct(j['position_inconsistency'])} of {j['n_judged_pairs']} judged pairs."
         )
     q = r["rater"]
@@ -61,7 +122,7 @@ def render(r: dict) -> str:
             f"left-side share {pct(q['left_share'])}; median {q['median_seconds']} s per pair."
         )
     if r["canary_gate"]:
-        parts.append("**Canary gate** (each metric must catch its planted errors and flag at most 1 clean ad)\n")
+        parts.append("**Canary gate** (each metric must catch its planted errors and flag at most 1 clean ad)")
         parts.append(table(
             ["Metric", "Targets", "Caught", "Clean flagged", "Pass"],
             [[g["metric"], ", ".join(g["targets"]) or "false positives only",
@@ -69,15 +130,16 @@ def render(r: dict) -> str:
               "yes" if g["pass"] else "no"] for g in r["canary_gate"]],
         ))  # fmt: skip
     spend = r["spend_usd"]
-    gpu = "-" if spend["gpu"] is None else f"${spend['gpu']:.2f}"
-    parts.append(f"**Spend:** GPU {gpu}, judge ${spend['judge']:.2f}. Generated from commit `{r['git_sha'][:7]}`.")
+    parts.append(f"**Spend:** GPU {usd(spend['gpu'])}, judge {usd(spend['judge'])}. "
+                 f"Generated from commit `{r['git_sha'][:7]}`.")  # fmt: skip
     return "\n\n".join(parts)
 
 
-def update(readme: Path, results: dict) -> None:
-    text = readme.read_text()
-    if START not in text or END not in text:
-        raise ValueError(f"{readme} needs {START} and {END} markers")
-    head, rest = text.split(START, 1)
-    _, tail = rest.split(END, 1)
-    readme.write_text(f"{head}{START}\n{render(results)}\n{END}{tail}")
+def write(readme: Path, results: dict) -> None:
+    env = jinja2.Environment(undefined=jinja2.StrictUndefined, keep_trailing_newline=True, autoescape=False)
+    env.filters.update(pct=pct, usd=usd, num=num, ci=ci)
+    f = facts(results)
+    text = env.from_string(TEMPLATE.read_text()).render(
+        r=results, f=f, models_table=model_table(results, f["name"]), tables=render(results)
+    )
+    readme.write_text(text)

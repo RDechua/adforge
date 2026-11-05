@@ -79,7 +79,7 @@ label-app: ## Rating app at http://localhost:8000
 export-labels: ## Write labels, repeats, and human verdicts CSVs to exports/
 	$(PY) adforge.labeling.export
 
-report: ## Regenerate results.json, charts, and the README results section
+report: ## Regenerate results.json, charts, and README.md (from src/adforge/report/README.md.j2)
 	$(PY) adforge.report
 
 spend: ## Actual Modal spend from the billing report (needs network)

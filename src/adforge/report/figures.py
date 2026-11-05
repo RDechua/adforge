@@ -97,18 +97,29 @@ def cost_per_cell(results: dict, models: list[str], out: Path) -> Path | None:
     cells = results["gpu_cells"]
     if not cells:
         return None
-    colors = color_for(models)
-    fig, ax = new_figure(7, 1.2 + 0.55 * len(cells))
+    colors = [color_for(models).get(c["model"], INK) for c in cells]
+    fig, ax = new_figure(7, 1.5 + 0.55 * len(cells))
     labels = [f"{c['model']} · {c['gpu']}" for c in cells]
-    values = [c["usd_per_1k_all_in"] for c in cells]
-    ax.barh(range(len(cells)), values, height=0.6, color=[colors.get(c["model"], INK) for c in cells])
+    steady = [c["usd_per_1k_steady"] for c in cells]
+    rest = [max(0.0, c["usd_per_1k_all_in"] - c["usd_per_1k_steady"]) for c in cells]
+    rows = range(len(cells))
+    # Solid: time spent generating. Hatched, same hue: startup, weight loading, and idle time.
+    ax.barh(rows, steady, height=0.6, color=colors, edgecolor=SURFACE, linewidth=1)
+    ax.barh(rows, rest, left=steady, height=0.6, color=SURFACE, edgecolor=colors, hatch="///", linewidth=1)
     for i, c in enumerate(cells):
-        ax.annotate(f"${c['usd_per_1k_all_in']:.2f}  ({c['tok_per_s']:.0f} tok/s)", (values[i], i),
-                    xytext=(6, 0), textcoords="offset points", va="center", color=INK, fontsize=9)  # fmt: skip
-    ax.set_yticks(range(len(cells)), labels)
+        # "\$" keeps matplotlib from reading a pair of dollar signs as math.
+        ax.annotate(f"\\${c['usd_per_1k_all_in']:.2f} all-in, \\${c['usd_per_1k_steady']:.2f} generating",
+                    (c["usd_per_1k_all_in"], i), xytext=(6, 0), textcoords="offset points", va="center",
+                    color=INK, fontsize=9)  # fmt: skip
+    ax.set_yticks(list(rows), labels)
     ax.invert_yaxis()
-    ax.set_xlim(0, max(values) * 1.45)
-    style(ax, "Cost per 1,000 ads by model and GPU", "USD per 1,000 ads (all-in, incl. cold start)")
+    ax.set_xlim(0, max(c["usd_per_1k_all_in"] for c in cells) * 1.95)
+    legend = [
+        plt.Rectangle((0, 0), 1, 1, color=INK_SECONDARY, label="generating"),
+        plt.Rectangle((0, 0), 1, 1, facecolor=SURFACE, edgecolor=INK_SECONDARY, hatch="///", label="startup and idle"),
+    ]
+    ax.legend(handles=legend, loc="lower right", frameon=False, labelcolor=INK_SECONDARY, fontsize=9)
+    style(ax, "Cost per 1,000 ads (actual bill)", "USD per 1,000 ads")
     ax.grid(axis="y", visible=False)
     return save(fig, out)
 

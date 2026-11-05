@@ -139,16 +139,23 @@ def judge_vs_human(human: list[dict], judge: list[dict]) -> dict | None:
     if not complete:
         return None
     by_pair = {(j["gen_a_id"], j["gen_b_id"]): j for j in complete}
-    matched = [(h["outcome"], by_pair[(h["gen_a_id"], h["gen_b_id"])]["verdict"]) for h in human
+    matched = [(h["outcome"], by_pair[(h["gen_a_id"], h["gen_b_id"])]) for h in human
                if (h["gen_a_id"], h["gen_b_id"]) in by_pair]  # fmt: skip
-    kappa = cohen_kappa([h for h, _ in matched], [j for _, j in matched]) if matched else None
+    kappa = cohen_kappa([h for h, _ in matched], [j["verdict"] for _, j in matched]) if matched else None
     matrix: dict[str, dict[str, int]] = {}
     for h, j in matched:
-        matrix.setdefault(h, {})[j] = matrix.get(h, {}).get(j, 0) + 1
+        matrix.setdefault(h, {})[j["verdict"]] = matrix.get(h, {}).get(j["verdict"], 0) + 1
+    # Pairs where both picked a winner, and judge ties split by cause (a real tie vs the two orders disagreeing).
+    decisive = [(h, j["verdict"]) for h, j in matched if h != "tie" and j["verdict"] != "tie"]
+    judge_ties = [j for _, j in matched if j["verdict"] == "tie"]
     return {
         "n_pairs": len(matched),
-        "agreement": round(sum(h == j for h, j in matched) / len(matched), 4) if matched else None,
+        "agreement": round(sum(h == j["verdict"] for h, j in matched) / len(matched), 4) if matched else None,
         "kappa": round(kappa, 4) if kappa is not None else None,
+        "n_decisive": len(decisive),
+        "decisive_agreement": round(sum(h == j for h, j in decisive) / len(decisive), 4) if decisive else None,
+        "judge_ties": len(judge_ties),
+        "judge_ties_from_order_flip": sum(not j["position_consistent"] for j in judge_ties),
         "n_judged_pairs": len(complete),
         "position_inconsistency": round(sum(not j["position_consistent"] for j in complete) / len(complete), 4),
         "matrix": matrix,

@@ -25,6 +25,7 @@ gpus: [L4, A100-80GB]
 
 models:
   qwen3-4b:
+    display_name: Qwen3-4B
     hf_repo: Qwen/Qwen3-4B
     revision: 1cfa9a7208912126459214e8b04321603b3df60c
     family: qwen
@@ -33,6 +34,7 @@ models:
     # Qwen3 thinks by default; this turns it off so the output is the ad, not reasoning.
     chat_template_kwargs: {enable_thinking: false}
   granite-3.3-8b:
+    display_name: Granite 3.3 8B Instruct
     hf_repo: ibm-granite/granite-3.3-8b-instruct
     revision: 51dd4bc2ade4059a6bd87649d68aa11e4fb2529b
     family: granite
@@ -41,6 +43,7 @@ models:
     chat_template_kwargs: {}
   # Template ads for tests and the demo; they differ only in how often an ad breaks a rule.
   mock-a:
+    display_name: Mock A
     hf_repo: mock/template-ads
     revision: v1
     family: mock
@@ -49,6 +52,7 @@ models:
     chat_template_kwargs: {}
     flaw_every: 12
   mock-b:
+    display_name: Mock B
     hf_repo: mock/template-ads
     revision: v1
     family: mock

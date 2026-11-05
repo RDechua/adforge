@@ -1,4 +1,4 @@
-"""Regenerate results.json, the charts, the consistency report, and the README results section.
+"""Regenerate results.json, the charts, the consistency report, and the README.
 
 make report
 """
@@ -40,8 +40,8 @@ def main() -> None:
     for path in filter(None, written):
         print(f"wrote {path}")
     if not settings.is_fixture:
-        readme.update(REPO_ROOT / "README.md", results)
-        print("updated README.md results section")
+        readme.write(REPO_ROOT / "README.md", results)
+        print("wrote README.md")
 
 
 if __name__ == "__main__":

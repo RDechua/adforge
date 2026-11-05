@@ -1,3 +1,5 @@
+import pytest
+
 from adforge.report import figures, readme
 from adforge.report.stats import cohen_kappa, win_rate
 
@@ -29,22 +31,47 @@ RESULTS = {
             ("m2", "A100-80GB", 700, 3.1),
         ]
     ],  # fmt: skip
+    "judge_head_to_head": [
+        {"model": "m1", "n_products": 30, "win_rate": 0.55, "ci95": [0.4, 0.7]},
+        {"model": "m2", "n_products": 30, "win_rate": 0.45, "ci95": [0.3, 0.6]},
+    ],
     "rates": [
         {
-            "model": "m1",
+            "model": m,
             "n_ads": 120,
-            "format_ok": 0.9,
+            "format_ok": ok,
+            "headline_ok": ok,
+            "description_ok": 0.8,
             "unsupported_numbers": 0.05,
             "policy_rules": 0.02,
             "n_judged": 30,
             "hallucination": 0.1,
             "policy_judge": 0.03,
         }
+        for m, ok in [("m1", 0.9), ("m2", 0.6)]
     ],  # fmt: skip
+    "rules_vs_human": [
+        {"rule": "len_headline_ok", "n_pass": 40, "n_fail": 20, "win_share_pass": 0.6, "win_share_fail": 0.3}
+    ],
+    "data": {
+        "funnel": {"products": 1000, "eligible": 100},
+        "datasets": {
+            "eval_test_v1": 30,
+            "eval_dev_v1": 5,
+            "train_pool_v1": 100,
+            "canary_v1": 15,
+            "prefs_v1": 50,
+            "sft_v1": 40,
+        },
+    },  # fmt: skip
     "judge_vs_human": {
         "n_pairs": 30,
         "agreement": 0.7,
         "kappa": 0.45,
+        "n_decisive": 21,
+        "decisive_agreement": 0.9,
+        "judge_ties": 3,
+        "judge_ties_from_order_flip": 2,
         "n_judged_pairs": 240,
         "position_inconsistency": 0.15,
         "matrix": {"a": {"a": 10, "b": 2}, "b": {"b": 9, "tie": 3}},
@@ -66,6 +93,7 @@ RESULTS = {
             "caught": 2,
             "targeted": 2,
             "clean_flagged": 0,
+            "n_canaries": 15,
             "pass": True,
         }
     ],  # fmt: skip
@@ -82,14 +110,21 @@ def test_figures_render(tmp_path):
     assert figures.frontier(dict(RESULTS, head_to_head=[]), models, tmp_path / "x.png") is None
 
 
-def test_readme_section_is_replaced(tmp_path):
+def test_readme_renders_every_number_from_results(tmp_path):
     path = tmp_path / "README.md"
-    path.write_text(f"# T\n\nintro\n\n{readme.START}\nold numbers\n{readme.END}\n\nfooter\n")
-    readme.update(path, RESULTS)
+    readme.write(path, RESULTS)
     text = path.read_text()
-    assert "old numbers" not in text and "intro" in text and "footer" in text
-    assert "| m1 | 30 | 60% | 45% to 75% |" in text
+    assert "I preferred **m1** in\n**60%** of pairs (95% CI 45% to 75%), and it\nwas also the cheapest" in text
+    assert "| Human win rate (95% CI) | **60%** (45% to 75%) | **40%** (25% to 55%) |" in text
     assert "agreement 70% on 30 eval pairs" in text
+    assert "it agreed 90% of the time" in text
+    assert "{{" not in text and "{%" not in text
+
+
+def test_readme_fails_on_a_missing_field(tmp_path):
+    broken = {k: v for k, v in RESULTS.items() if k != "data"}
+    with pytest.raises(Exception, match="data"):
+        readme.write(tmp_path / "README.md", broken)
 
 
 def test_win_rate_and_kappa():
