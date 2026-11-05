@@ -40,6 +40,9 @@ models:
     datasets:
       +materialized: table
       +tags: ["data"]
+    results:
+      +materialized: table
+      +tags: ["results"]
 
 seeds:
   adforge:

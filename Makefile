@@ -13,7 +13,7 @@ DBT_ARGS += --target-path ../build/demo/dbt/target --log-path build/demo/dbt/log
 endif
 
 .PHONY: help setup check lint format sqllint test check-env fixture demo ingest build datasets \
-	generate-mock estimate
+	generate-mock score load-runs gate estimate download-weights
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,20 +45,34 @@ fixture: ## Regenerate the synthetic fixture in tests/fixtures/
 
 demo: ## Whole pipeline on the synthetic fixture with the mock generator (no GPU, network, or keys)
 	rm -rf build/demo
-	$(MAKE) ingest build datasets generate-mock TARGET=fixture
+	$(MAKE) ingest build datasets generate-mock score load-runs gate TARGET=fixture
 
 ingest: ## Download (full) or copy (fixture) raw files and convert them to Parquet
 	$(PY) adforge.ingest
 
 build: ## dbt build of products, briefs, splits, and datasets, with tests
-	$(DBT) build $(DBT_ARGS) --select tag:data
+	$(DBT) build $(DBT_ARGS) --select tag:data --indirect-selection cautious
 
-datasets: ## Freeze sampled datasets with manifests and data cards
+datasets: ## Freeze sampled datasets and canary_v1 with manifests and data cards
 	$(PY) adforge.datasets.export
+	$(PY) adforge.datasets.canaries
 
 generate-mock:
 	$(PY) adforge.generate.run --model mock --gpu mock --dataset eval_test_v1
 	$(PY) adforge.generate.run --model mock --gpu mock --dataset train_pool_v1
+
+score: ## Rule checks on every generated ad and canary
+	$(PY) adforge.scoring.score
+
+load-runs: ## dbt build of runs, generations, metrics, and cost marts, with tests
+	$(DBT) build $(DBT_ARGS) --select tag:results
+
+gate: ## Canary gate: every metric must catch its planted errors
+	$(PY) adforge.scoring.canary_gate
+
+download-weights: ## Cache both models' weights in the Modal Volume (CPU only)
+	$(PY) adforge.generate.modal_runner download --model qwen3-4b
+	$(PY) adforge.generate.modal_runner download --model granite-3.3-8b
 
 estimate: ## Cost estimate, e.g. make estimate GPU=L4 N=120
 	$(UV) python src/adforge/generate/estimate_cost.py --gpu $(GPU) --requests $(N) --budget 3

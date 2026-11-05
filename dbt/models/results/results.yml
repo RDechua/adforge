@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: fct_run
+    description: One row per generation run (model x GPU x dataset x decoding).
+    columns:
+      - name: run_id
+        data_tests: [unique, not_null]
+      - name: model_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_model')
+                field: model_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [success, partial]
+      - name: dataset_version
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_dataset_version')
+                field: dataset_version
+
+  - name: fct_generation
+    description: One row per generated ad.
+    columns:
+      - name: generation_id
+        data_tests: [unique, not_null]
+      - name: run_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_run')
+                field: run_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: git_sha
+        data_tests: [not_null]
+
+  - name: fct_auto_metric
+    description: One row per (ad, metric, metric version).
+    columns:
+      - name: ad_id
+        data_tests: [not_null]
+      - name: metric_name
+        data_tests: [not_null]
+
+  - name: dim_model
+    columns:
+      - name: model_id
+        data_tests: [unique, not_null]
+
+  - name: dim_dataset_version
+    columns:
+      - name: dataset_version
+        data_tests: [unique, not_null]
+
+  - name: dim_gpu_price_period
+    columns:
+      - name: gpu
+        data_tests: [not_null]

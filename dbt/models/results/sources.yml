@@ -1,0 +1,44 @@
+version: 2
+
+sources:
+  - name: results
+    description: Files written by generation runs, scoring, and dataset export.
+    config:
+      # The template formatter fills ${data_dir} and ${datasets_dir}; it leaves the braces of
+      # DuckDB's columns struct alone.
+      formatter: template
+      data_dir: "{{ 'build/demo/data' if target.name == 'fixture' else 'data' }}"
+      datasets_dir: "{{ 'build/demo/datasets' if target.name == 'fixture' else 'datasets' }}"
+    tables:
+      - name: raw_runs
+        description: One run.json per (model, GPU, dataset, decoding) run.
+        config:
+          external_location: >-
+            read_json('${data_dir}/runs/*/run.json', columns = {
+              run_id: 'VARCHAR', status: 'VARCHAR', config_hash: 'VARCHAR', git_sha: 'VARCHAR',
+              model_key: 'VARCHAR', hf_repo: 'VARCHAR', revision: 'VARCHAR', family: 'VARCHAR',
+              params_b: 'DOUBLE', license: 'VARCHAR', dtype: 'VARCHAR', gpu: 'VARCHAR',
+              device_name_verified: 'VARCHAR', vllm_version: 'VARCHAR', dataset_version: 'VARCHAR',
+              prompt_version: 'VARCHAR', decoding: 'VARCHAR', k_variants: 'INTEGER',
+              cpu_cores: 'DOUBLE', mem_gib: 'DOUBLE', started_at: 'VARCHAR', finished_at: 'VARCHAR',
+              cold_start_s: 'DOUBLE', model_load_s: 'DOUBLE', n_sessions: 'INTEGER',
+              billed_seconds: 'DOUBLE', gen_seconds: 'DOUBLE', n_batches: 'INTEGER',
+              n_generations: 'INTEGER', prompt_tokens: 'BIGINT', output_tokens: 'BIGINT',
+              gpu_util_mean: 'DOUBLE', gpu_util_max: 'DOUBLE', mem_used_gib_mean: 'DOUBLE',
+              mem_used_gib_max: 'DOUBLE', power_w_mean: 'DOUBLE', power_w_max: 'DOUBLE'})
+      - name: raw_generations
+        description: One row per generated ad, from every batch file.
+        config:
+          external_location: "read_parquet('${data_dir}/runs/*/batch_*.parquet', union_by_name = true)"
+      - name: raw_rule_metrics
+        description: One row per (ad, rule metric), rebuilt by the scoring step.
+        config:
+          external_location: "read_parquet('${data_dir}/metrics/rules_v1.parquet')"
+      - name: raw_dataset_manifests
+        description: One manifest.json per frozen dataset version.
+        config:
+          external_location: >-
+            read_json('${datasets_dir}/*/*/manifest.json', columns = {
+              name: 'VARCHAR', version: 'INTEGER', dataset_version: 'VARCHAR', row_count: 'INTEGER',
+              id_column: 'VARCHAR', content_hash: 'VARCHAR', source_model: 'VARCHAR', salt: 'VARCHAR',
+              git_sha: 'VARCHAR', created_at: 'VARCHAR'})

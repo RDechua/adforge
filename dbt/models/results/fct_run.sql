@@ -1,0 +1,33 @@
+{{ config(materialized='incremental', unique_key='run_id') }}
+
+select
+    run_id,
+    model_key as model_id,
+    gpu,
+    device_name_verified,
+    dataset_version,
+    prompt_version,
+    decoding,
+    k_variants,
+    config_hash,
+    git_sha,
+    vllm_version,
+    started_at,
+    finished_at,
+    cold_start_s,
+    model_load_s,
+    gen_seconds,
+    billed_seconds,
+    n_sessions,
+    cpu_cores,
+    mem_gib,
+    n_generations,
+    prompt_tokens,
+    output_tokens,
+    output_tokens / nullif(gen_seconds, 0) as output_tok_per_s,
+    gpu_util_mean,
+    gpu_util_max,
+    mem_used_gib_max,
+    power_w_mean,
+    status
+from {{ ref('stg_runs') }}
