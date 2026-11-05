@@ -1,0 +1,11 @@
+adforge:
+  target: full
+  outputs:
+    full:
+      type: duckdb
+      path: data/warehouse.duckdb
+      threads: 4
+    fixture:
+      type: duckdb
+      path: build/demo/data/warehouse.duckdb
+      threads: 4

@@ -1,0 +1,8 @@
+gpu,modal_string,vram_gb,usd_per_sec,cpu_usd_per_core_sec,mem_usd_per_gib_sec,valid_from,source
+T4,T4,16,0.000164,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing
+L4,L4,24,0.000222,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing
+A10,A10,24,0.000306,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing
+L40S,L40S,48,0.000542,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing
+A100-40GB,A100-40GB,40,0.000583,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing
+A100-80GB,A100-80GB,80,0.000694,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing
+H100,H100!,80,0.001097,0.0000131,0.00000222,2026-11-05,https://modal.com/pricing

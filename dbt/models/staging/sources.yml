@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: amazon2023
+    description: Typed Parquet written by the ingest step from Amazon Reviews 2023 JSON-lines files.
+    config:
+      # dbt-duckdb fills {data_dir} in each external_location from this value.
+      data_dir: "{{ 'build/demo/data' if target.name == 'fixture' else 'data' }}"
+    tables:
+      - name: raw_meta
+        config:
+          external_location: "read_parquet('{data_dir}/parquet/meta/*/*.parquet')"
+      - name: raw_reviews
+        config:
+          external_location: "read_parquet('{data_dir}/parquet/reviews/*/*.parquet')"
+      - name: raw_ingest_runs
+        description: One manifest per ingest run, listing every file landed and converted.
+        config:
+          external_location: "read_json('{data_dir}/ingest/*/manifest.json')"

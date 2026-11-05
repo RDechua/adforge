@@ -1,0 +1,13 @@
+size_profile,dataset_version,category,n_products
+full,eval_test_v1,All_Beauty,15
+full,eval_test_v1,Health_and_Personal_Care,15
+full,eval_dev_v1,All_Beauty,3
+full,eval_dev_v1,Health_and_Personal_Care,2
+full,train_pool_v1,All_Beauty,50
+full,train_pool_v1,Health_and_Personal_Care,50
+fixture,eval_test_v1,All_Beauty,5
+fixture,eval_test_v1,Health_and_Personal_Care,5
+fixture,eval_dev_v1,All_Beauty,3
+fixture,eval_dev_v1,Health_and_Personal_Care,2
+fixture,train_pool_v1,All_Beauty,10
+fixture,train_pool_v1,Health_and_Personal_Care,10

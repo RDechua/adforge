@@ -1,0 +1,49 @@
+name: adforge
+version: "1.0.0"
+config-version: 2
+profile: adforge
+
+flags:
+  send_anonymous_usage_stats: false
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  # The fixture target reads and writes only under build/demo/.
+  data_dir: "{{ 'build/demo/data' if target.name == 'fixture' else 'data' }}"
+  split_salt: adforge-split-v1
+  sample_salt: adforge-sample-v1
+  brief_template_version: brief_v1
+  brief_min_chars: 300
+  brief_max_chars: 1200
+  min_features: 3
+  min_rating_count: 20
+  k_variants: 2
+  # Which rows of the dataset_sizes seed to use.
+  size_profile: "{{ target.name }}"
+
+models:
+  adforge:
+    # data: products, briefs, and datasets. results (added later): runs, metrics, judge, labels.
+    staging:
+      +materialized: view
+      +tags: ["data"]
+    intermediate:
+      +materialized: table
+      +tags: ["data"]
+    marts:
+      +materialized: table
+      +tags: ["data"]
+    datasets:
+      +materialized: table
+      +tags: ["data"]
+
+seeds:
+  adforge:
+    +tags: ["data"]
+    dim_gpu_price:
+      +column_types:
+        valid_from: date
