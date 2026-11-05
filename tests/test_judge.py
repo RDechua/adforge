@@ -70,7 +70,8 @@ def test_canonical_winner(winner, order, expected):
 
 def test_render_gives_lengths():
     text = render("BRIEF", PAIR["ad_a"], PAIR["ad_b"])
-    assert "AD A: Thing | A good thing. | Shop now" in text and "(headline 5 characters" in text
+    assert "AD A: Thing | A good thing. | Shop now" in text
+    assert "(headline 5 characters, within the 30 limit; description 13 characters, within the 90 limit)" in text
 
 
 def test_consistent_judge_and_cache(tmp_path):

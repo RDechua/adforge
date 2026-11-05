@@ -1,7 +1,7 @@
 # Pairwise judge. The model family must differ from the models under test (Qwen, Granite).
 # A dated snapshot keeps verdicts reproducible; it accepts temperature 0 and JSON mode.
 model: gpt-5.4-mini-2026-03-17
-prompt_version: judge_v1
+prompt_version: judge_v3
 temperature: 0
 max_workers: 8
 # USD per million tokens (standard tier, from the OpenAI pricing page on 2026-11-05).

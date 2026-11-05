@@ -61,7 +61,7 @@ def judge_frames(con: duckdb.DuckDBPyConnection) -> tuple[list[dict], dict[str, 
     settings = get_settings()
     cfg = config.load("judge")
     pairs = train_pairs(con, cfg["seed"])
-    verdict_path = settings.data_dir / "metrics" / f"judge_{PROMPT_VERSION}_train_verdicts.parquet"
+    verdict_path = settings.data_dir / "metrics" / f"{PROMPT_VERSION}_train_verdicts.parquet"
     rows = con.execute(f"select * from read_parquet('{verdict_path}')").df().to_dict("records")
     return pairs, {r["pair_id"]: r for r in rows}
 

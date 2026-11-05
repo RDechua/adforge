@@ -20,7 +20,7 @@ from pydantic import ValidationError
 
 from adforge import config
 from adforge.ids import git_sha
-from adforge.judge.prompt import PROMPT_VERSION, JudgeOutput, canonical_winner, render
+from adforge.judge.prompt import PROMPT_VERSION, RESPONSE_SCHEMA, JudgeOutput, canonical_winner, render
 from adforge.pairs import eval_pairs, gold_pairs, train_pairs
 from adforge.settings import get_settings
 
@@ -41,7 +41,10 @@ class OpenAIJudge:
         response = self.client.chat.completions.create(
             model=self.model,
             messages=[{"role": "user", "content": prompt}],
-            response_format={"type": "json_object"},
+            response_format={
+                "type": "json_schema",
+                "json_schema": {"name": "judge_verdict", "strict": True, "schema": RESPONSE_SCHEMA},
+            },
             seed=self.seed,
             **kwargs,
         )
@@ -257,9 +260,9 @@ def run(sets: list[str], budget: float | None, client=None) -> int:
     flags = ad_flags(rows)
     tag = "_".join(sorted(sets))
     metrics = settings.data_dir / "metrics"
-    write_parquet(rows, metrics / f"judge_{PROMPT_VERSION}_{tag}.parquet")
-    write_parquet(verdicts, metrics / f"judge_{PROMPT_VERSION}_{tag}_verdicts.parquet")
-    write_parquet(flags, metrics / f"judge_{PROMPT_VERSION}_{tag}_ad_flags.parquet")
+    write_parquet(rows, metrics / f"{PROMPT_VERSION}_{tag}.parquet")
+    write_parquet(verdicts, metrics / f"{PROMPT_VERSION}_{tag}_verdicts.parquet")
+    write_parquet(flags, metrics / f"{PROMPT_VERSION}_{tag}_ad_flags.parquet")
     if "gold" in sets:
         gate = canary_gate_flags(pairs, verdicts, flags)
         (metrics / "judge_canary_flags.json").write_text(json.dumps(gate, indent=2))

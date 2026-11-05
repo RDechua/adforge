@@ -194,9 +194,9 @@ def build(settings: Settings) -> dict:
     for h in human:  # attach generation ids so judge and human verdicts can be matched
         item = next((r for r in labels if r["item_id"] == h["item_id"]), None)
         h["gen_a_id"], h["gen_b_id"] = (item["gen_a_id"], item["gen_b_id"]) if item else (None, None)
-    judge = read_parquet(con, metrics / f"judge_{PROMPT_VERSION}_eval_gold_verdicts.parquet")
+    judge = read_parquet(con, metrics / f"{PROMPT_VERSION}_eval_gold_verdicts.parquet")
     judge_eval = [j for j in judge if j["kind"] == "eval"]
-    ad_flags = read_parquet(con, metrics / f"judge_{PROMPT_VERSION}_eval_gold_ad_flags.parquet")
+    ad_flags = read_parquet(con, metrics / f"{PROMPT_VERSION}_eval_gold_ad_flags.parquet")
     board, bt_full = leaderboard(human)
     models = models_under_test(settings)
     gate_path = settings.reports_dir / "canary_gate.json"
