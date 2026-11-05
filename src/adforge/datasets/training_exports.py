@@ -8,6 +8,7 @@
     uv run python -m adforge.datasets.training_exports
 """
 
+import hashlib
 import json
 
 import duckdb
@@ -154,7 +155,7 @@ def main() -> None:
     prefs = prefs_rows(pairs, verdicts, brands, judge_model)
     # A tenth of brands go to dev, by md5 bucket, so no brand is in both splits of the export.
     for row in prefs:
-        bucket = duckdb.sql(f"select substr(md5('{row['brand_key']}{PREFS_DEV_SALT}'), 1, 2)").fetchone()[0]
+        bucket = hashlib.md5((row["brand_key"] + PREFS_DEV_SALT).encode()).hexdigest()[:2]
         row["split"] = "dev" if bucket < "1a" else "train"
     metrics_path = settings.data_dir / "metrics" / f"{METRIC_VERSION}.parquet"
     rule_clean = {
