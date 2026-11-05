@@ -76,6 +76,8 @@ def rates(con: duckdb.DuckDBPyConnection, models: list[str], eval_dataset: str, 
         if not ads:
             continue
         format_ok = [all(by_ad[a].get(r, False) for r in RULES) for a in ads]
+        headline_ok = [by_ad[a].get("len_headline_ok", False) for a in ads]
+        description_ok = [by_ad[a].get("len_description_ok", False) for a in ads]
         rule_policy = [not by_ad[a].get("policy_ok", True) for a in ads]
         numbers_bad = [not by_ad[a].get("numbers_consistent", True) for a in ads]
         seen = [judged[a] for a in ads if a in judged]
@@ -84,6 +86,8 @@ def rates(con: duckdb.DuckDBPyConnection, models: list[str], eval_dataset: str, 
                 "model": model,
                 "n_ads": len(ads),
                 "format_ok": round(sum(format_ok) / len(ads), 4),
+                "headline_ok": round(sum(headline_ok) / len(ads), 4),
+                "description_ok": round(sum(description_ok) / len(ads), 4),
                 "policy_rules": round(sum(rule_policy) / len(ads), 4),
                 "unsupported_numbers": round(sum(numbers_bad) / len(ads), 4),
                 "n_judged": len(seen),
@@ -177,6 +181,40 @@ def rules_vs_human(con: duckdb.DuckDBPyConnection, human: list[dict], min_n: int
     return out
 
 
+def data_summary(con: duckdb.DuckDBPyConnection) -> dict | None:
+    """Eligibility funnel and dataset sizes, so the README never types a count by hand."""
+    if not table(con, "dim_product"):
+        return None
+    funnel = con.execute(
+        """
+        select
+            count(*),
+            sum(has_english_title::int),
+            sum((has_english_title and is_allowed_type)::int),
+            sum((has_english_title and is_allowed_type and has_min_features)::int),
+            sum((has_english_title and is_allowed_type and has_min_features and has_price)::int),
+            sum((has_english_title and is_allowed_type and has_min_features and has_price and has_min_ratings)::int),
+            sum((has_english_title and is_allowed_type and has_min_features and has_price and has_min_ratings
+                 and has_brand)::int),
+            sum((has_english_title and is_allowed_type and has_min_features and has_price and has_min_ratings
+                 and has_brand and brief_length_ok)::int),
+            sum(is_eligible::int)
+        from int_product_eligibility
+        """
+    ).fetchall()[0]
+    steps = ["products", "english_title", "allowed_type", "min_features", "price", "min_ratings", "brand",
+             "brief_length", "eligible"]  # fmt: skip
+    datasets = {d["dataset_version"]: int(d["row_count"]) for d in table(con, "dim_dataset_version")}
+    ads = con.execute("select dataset_version, count(*) from fct_generation group by 1").fetchall()
+    reviews = con.execute("select count(*) from stg_reviews").fetchall()[0][0]
+    return {
+        "funnel": dict(zip(steps, map(int, funnel), strict=True)),
+        "reviews_kept": int(reviews),
+        "datasets": datasets,
+        "ads": {d: int(n) for d, n in ads},
+    }
+
+
 def judge_spend(settings: Settings) -> float:
     cache = settings.data_dir / "judge_cache"
     return (
@@ -218,6 +256,7 @@ def build(settings: Settings) -> dict:
         "judge_vs_human": judge_vs_human(human, judge),
         "rules_vs_human": rules_vs_human(con, human),
         "rater": rater(labels, repeats),
+        "data": data_summary(con),
         "canary_gate": json.loads(gate_path.read_text()) if gate_path.exists() else [],
         "spend_usd": {
             "gpu": json.loads(spend_path.read_text())["total_usd"] if spend_path.exists() else None,

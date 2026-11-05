@@ -7,6 +7,7 @@ apart by marker shape and direct labels, so no chart relies on color alone.
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -132,4 +133,31 @@ def judge_vs_human(matrix: dict[str, dict[str, int]], out: Path) -> Path | None:
     ax.set_ylim(2.5, -0.5)
     style(ax, "Judge vs human on the eval pairs", "Judge verdict", "Human verdict")
     ax.grid(False)
+    return save(fig, out)
+
+
+def rule_rates(results: dict, models: list[str], out: Path) -> Path | None:
+    """Share of each model's eval ads within the headline and description limits."""
+    rates = {r["model"]: r for r in results.get("rates", [])}
+    if not rates:
+        return None
+    colors = color_for(models)
+    checks = [("headline_ok", "Headline <= 30 chars"), ("description_ok", "Description <= 90 chars")]
+    fig, ax = new_figure(7, 3.2)
+    width = 0.36
+    for i, model in enumerate(m for m in models if m in rates):
+        xs = [k + (i - 0.5) * width for k in range(len(checks))]
+        values = [rates[model][key] for key, _ in checks]
+        ax.bar(xs, values, width=width - 0.04, color=colors[model], label=model)
+        for x, v in zip(xs, values, strict=True):
+            ax.annotate(
+                f"{v:.0%}", (x, v), xytext=(0, 4), textcoords="offset points", ha="center", color=INK, fontsize=9
+            )
+    ax.set_xticks(range(len(checks)), [name for _, name in checks])
+    ax.set_ylim(0, 1.3)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    ax.legend(frameon=False, labelcolor=INK_SECONDARY, loc="upper right", ncol=2)
+    style(ax, "Length compliance on the eval set (all 4 GPU cells)", "", "Share of ads")
+    ax.grid(axis="x", visible=False)
     return save(fig, out)

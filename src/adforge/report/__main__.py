@@ -32,6 +32,7 @@ def main() -> None:
         figures.frontier(results, models, fig_dir / "frontier.png"),
         figures.leaderboard(results, models, fig_dir / "leaderboard.png"),
         figures.cost_per_cell(results, models, fig_dir / "cost_per_1k.png"),
+        figures.rule_rates(results, models, fig_dir / "length_compliance.png"),
         figures.judge_vs_human((results["judge_vs_human"] or {}).get("matrix", {}), fig_dir / "judge_vs_human.png"),
     ]
     (reports / "results.json").write_text(json.dumps(results, indent=2, default=str) + "\n")
