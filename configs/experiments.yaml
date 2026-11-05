@@ -1,0 +1,32 @@
+# Everything that must stay fixed across the model x GPU matrix lives here.
+prompt_version: gen_v1
+
+decoding:
+  name: sample_k2
+  n: 2
+  temperature: 0.8
+  top_p: 0.95
+  max_tokens: 120
+  seed: 1234
+
+engine:
+  dtype: bfloat16
+  max_model_len: 2048
+
+resources:
+  cpu: 4
+  memory_mib: 32768
+  scaledown_window_s: 2
+
+batch_size: 50
+
+gpus: [L4, A100-80GB]
+
+models:
+  mock:
+    hf_repo: mock/template-ads
+    revision: v1
+    family: mock
+    params_b: 0
+    license: none
+    chat_template_kwargs: {}
