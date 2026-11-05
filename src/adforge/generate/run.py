@@ -134,7 +134,33 @@ def open_backend(run_config: dict):
     return ModalBackend(run_config)
 
 
-def summarize(run_dir: Path, run_config: dict, run_id: str, n_batches: int, status: str) -> dict:
+TELEMETRY_FIELDS = [
+    "gpu_util_mean",
+    "gpu_util_max",
+    "mem_used_gib_mean",
+    "mem_used_gib_max",
+    "power_w_mean",
+    "power_w_max",
+]
+
+
+def combine_telemetry(batches: list[dict]) -> dict:
+    """Sample-weighted means and overall maxima across batches; None when nothing was sampled."""
+    sampled = [b["telemetry"] for b in batches if b.get("telemetry")]
+    total = sum(t["n_samples"] for t in sampled)
+    out = {}
+    for field in TELEMETRY_FIELDS:
+        if not total:
+            out[field] = None
+        elif field.endswith("_max"):
+            out[field] = max(t[field] for t in sampled)
+        else:
+            out[field] = sum(t[field] * t["n_samples"] for t in sampled) / total
+    return out
+
+
+def summarize(run_dir: Path, run_config: dict, model: dict, run_id: str, n_batches: int, status: str) -> dict:
+    """run.json: flat fields only, so the warehouse can read every run with one declared schema."""
     batches = [json.loads(p.read_text()) for p in sorted(run_dir.glob("batch_*.json"))]
     sessions = [json.loads(line) for line in (run_dir / "sessions.jsonl").read_text().splitlines() if line]
     devices = sorted({b["device_name"] for b in batches})
@@ -142,22 +168,28 @@ def summarize(run_dir: Path, run_config: dict, run_id: str, n_batches: int, stat
     return {
         "run_id": run_id,
         "status": status if len(batches) == n_batches else "partial",
-        "config": run_config,
         "config_hash": config_hash(run_config),
         "git_sha": sessions[-1]["git_sha"] if sessions else git_sha(),
         "model_key": run_config["model_key"],
         "hf_repo": run_config["hf_repo"],
         "revision": run_config["revision"],
+        "family": model["family"],
+        "params_b": model["params_b"],
+        "license": model["license"],
+        "dtype": run_config["engine"]["dtype"],
         "gpu": run_config["gpu"],
         "device_name_verified": devices[0] if len(devices) == 1 else ",".join(devices),
+        "vllm_version": batches[0].get("vllm_version") if batches else None,
         "dataset_version": run_config["dataset_version"],
         "prompt_version": run_config["prompt_version"],
         "decoding": run_config["decoding"]["name"],
+        "k_variants": run_config["decoding"]["n"],
         "cpu_cores": run_config["resources"]["cpu"],
         "mem_gib": run_config["resources"]["memory_mib"] / 1024,
         "started_at": first.get("started_at"),
         "finished_at": sessions[-1]["finished_at"] if sessions else None,
         "cold_start_s": first.get("cold_start_s"),
+        "model_load_s": batches[0].get("load_seconds") if batches else None,
         "n_sessions": len(sessions),
         "billed_seconds": sum(s["billed_seconds"] for s in sessions),
         "gen_seconds": sum(b["gen_seconds"] for b in batches),
@@ -165,7 +197,7 @@ def summarize(run_dir: Path, run_config: dict, run_id: str, n_batches: int, stat
         "n_generations": sum(b["n_generations"] for b in batches),
         "prompt_tokens": sum(b["prompt_tokens"] for b in batches),
         "output_tokens": sum(b["output_tokens"] for b in batches),
-        "telemetry": batches[-1].get("telemetry", {}) if batches else {},
+        **combine_telemetry(batches),
     }
 
 
@@ -174,6 +206,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
     cfg = config.load("experiments")
     manifest, rows = load_dataset(dataset_version)
     run_config = build_run_config(cfg, model_key, gpu, manifest)
+    model = cfg["models"][model_key]
     run_id = make_run_id(run_config)
     run_dir = settings.runs_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -184,7 +217,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
         f"run {run_id}: {model_key} on {gpu}, {dataset_version}, {len(pending)}/{len(batches)} batches to do"
     )
     if not pending:
-        summary = summarize(run_dir, run_config, run_id, len(batches), "success")
+        summary = summarize(run_dir, run_config, model, run_id, len(batches), "success")
         (run_dir / "run.json").write_text(json.dumps(summary, indent=2))
         return 0
 
@@ -226,6 +259,8 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
                 "prompt_tokens": sum(o["prompt_tokens"] for o in result["outputs"]),
                 "output_tokens": sum(r["output_tokens"] for r in out_rows),
                 "telemetry": result.get("telemetry", {}),
+                "load_seconds": result.get("load_seconds"),
+                "vllm_version": result.get("vllm_version"),
             }
             (run_dir / f"batch_{i}.json").write_text(json.dumps(stats, indent=2))
             print(
@@ -249,7 +284,7 @@ def run(model_key: str, gpu: str, dataset_version: str, budget: float | None, to
         with (run_dir / "sessions.jsonl").open("a") as f:
             f.write(json.dumps(session) + "\n")
 
-    summary = summarize(run_dir, run_config, run_id, len(batches), "success")
+    summary = summarize(run_dir, run_config, model, run_id, len(batches), "success")
     (run_dir / "run.json").write_text(json.dumps(summary, indent=2))
     print(f"run {run_id}: {summary['status']}, {summary['n_generations']} ads")
     return 0

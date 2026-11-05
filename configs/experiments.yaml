@@ -1,5 +1,6 @@
 # Everything that must stay fixed across the model x GPU matrix lives here.
 prompt_version: gen_v1
+vllm_version: "0.32.0"  # must match VLLM_VERSION in modal_app.py
 
 decoding:
   name: sample_k2
@@ -23,6 +24,21 @@ batch_size: 50
 gpus: [L4, A100-80GB]
 
 models:
+  qwen3-4b:
+    hf_repo: Qwen/Qwen3-4B
+    revision: 1cfa9a7208912126459214e8b04321603b3df60c
+    family: qwen
+    params_b: 4.0
+    license: apache-2.0
+    # Qwen3 thinks by default; this turns it off so the output is the ad, not reasoning.
+    chat_template_kwargs: {enable_thinking: false}
+  granite-3.3-8b:
+    hf_repo: ibm-granite/granite-3.3-8b-instruct
+    revision: 51dd4bc2ade4059a6bd87649d68aa11e4fb2529b
+    family: granite
+    params_b: 8.2
+    license: apache-2.0
+    chat_template_kwargs: {}
   mock:
     hf_repo: mock/template-ads
     revision: v1
