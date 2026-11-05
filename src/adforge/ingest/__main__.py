@@ -12,36 +12,42 @@ from pathlib import Path
 from adforge import config
 from adforge.ids import git_sha, md5_id
 from adforge.ingest.convert import convert_category
-from adforge.ingest.download import copy_local, download, sha256_file
-from adforge.settings import FIXTURE_DIR, Settings, get_settings
+from adforge.ingest.download import check_free_space, copy_local, download, sha256_file
+from adforge.settings import FIXTURE_DIR, REPO_ROOT, Settings, get_settings
 
 
 def previous_hashes(manifest_dir: Path) -> dict[str, str]:
-    """raw path -> sha256 from every earlier manifest, used to skip repeat downloads."""
+    """raw path -> sha256 of the file on disk, from every earlier manifest, to skip repeat downloads."""
     known = {}
     for path in sorted(manifest_dir.glob("*/manifest.json")):
         for entry in json.loads(path.read_text())["files"]:
-            known[entry["raw_path"]] = entry["sha256"]
+            known[entry["raw_path"]] = entry["stored_sha256"]
     return known
 
 
-def land(settings: Settings, category: str, kind: str, known: dict[str, str]) -> tuple[str, Path, str]:
-    src = config.load("pipeline")["source"]
-    filename = src["meta_file" if kind == "meta" else "reviews_file"].format(category=category)
+def land(settings: Settings, category: str, kind: str, known: dict[str, str]) -> dict:
+    """Put one raw file under data/raw/ and return where it came from and its hashes."""
+    cfg = config.load("pipeline")
+    src = cfg["sources"][cfg["source"]]
+    filename = Path(src["meta_file" if kind == "meta" else "reviews_file"].format(category=category)).name
     raw_dir = settings.data_dir / "raw" / "amazon2023" / kind / f"category={category}"
     if settings.is_fixture:
-        local = FIXTURE_DIR / Path(filename).name.removesuffix(".gz")
+        local = FIXTURE_DIR / filename.removesuffix(".gz")
         dest = raw_dir / local.name
-        return str(local.relative_to(FIXTURE_DIR.parents[1])), dest, copy_local(local, dest)
+        sha = copy_local(local, dest)
+        return {"source_uri": str(local.relative_to(REPO_ROOT)), "path": dest, "sha256": sha, "stored_sha256": sha}
 
-    url = f"{src['base_url']}/{filename}"
-    dest = raw_dir / Path(filename).name
+    url = f"{src['base_url']}/{src['meta_file' if kind == 'meta' else 'reviews_file'].format(category=category)}"
+    dest = raw_dir / (filename + ".gz" if src["gzip_on_landing"] else filename)
     rel = str(dest.relative_to(settings.out_root))
+    expected = src["sha256"].get(filename)
     if dest.exists() and known.get(rel) == sha256_file(dest):
         print(f"  {dest.name}: unchanged, skipping download")
-        return url, dest, known[rel]
+        return {"source_uri": url, "path": dest, "sha256": expected or known[rel], "stored_sha256": known[rel]}
+    check_free_space(raw_dir, cfg["ingest"]["min_free_disk_gb"])
     print(f"  downloading {url}")
-    return url, dest, download(url, dest)
+    sha = download(url, dest, gzip_output=src["gzip_on_landing"], expected_sha256=expected)
+    return {"source_uri": url, "path": dest, "sha256": sha, "stored_sha256": sha256_file(dest)}
 
 
 def main() -> None:
@@ -63,22 +69,23 @@ def main() -> None:
         landed = {kind: land(settings, category, kind, known) for kind in ("meta", "reviews")}
         results = convert_category(
             category,
-            landed["meta"][1],
-            landed["reviews"][1],
+            landed["meta"]["path"],
+            landed["reviews"]["path"],
             settings.data_dir / "parquet",
             settings.data_dir / "quarantine",
             ingest_cfg,
         )
         for result in results:
-            source, raw_path, sha = landed[result.kind]
+            raw = landed[result.kind]
             files.append(
                 {
                     "category": category,
                     "kind": result.kind,
-                    "source_uri": source,
-                    "raw_path": str(raw_path.relative_to(settings.out_root)),
-                    "bytes": raw_path.stat().st_size,
-                    "sha256": sha,
+                    "source_uri": raw["source_uri"],
+                    "raw_path": str(raw["path"].relative_to(settings.out_root)),
+                    "bytes": raw["path"].stat().st_size,
+                    "sha256": raw["sha256"],
+                    "stored_sha256": raw["stored_sha256"],
                     "rows_in": result.rows_in,
                     "rows_validated": result.rows_validated,
                     "rows_quarantined": result.rows_quarantined,

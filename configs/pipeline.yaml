@@ -3,11 +3,29 @@ categories:
   - All_Beauty
   - Health_and_Personal_Care
 
-source:
-  name: amazon_reviews_2023
-  base_url: https://datarepo.eng.ucsd.edu/mcauley_group/data/amazon_2023/raw
-  meta_file: meta_categories/meta_{category}.jsonl.gz
-  reviews_file: review_categories/{category}.jsonl.gz
+# Which entry in sources to download from.
+source: ucsd
+
+sources:
+  # The dataset's original host (Amazon Reviews 2023, McAuley Lab).
+  ucsd:
+    base_url: https://datarepo.eng.ucsd.edu/mcauley_group/data/amazon_2023/raw
+    meta_file: meta_categories/meta_{category}.jsonl.gz
+    reviews_file: review_categories/{category}.jsonl.gz
+    gzip_on_landing: false
+    sha256: {}
+  # The same raw files on the Hugging Face Hub, pinned to one revision. They are uncompressed
+  # there, so they are gzipped while streaming to disk; sha256 is of the file as published.
+  hf:
+    base_url: https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e/raw
+    meta_file: meta_categories/meta_{category}.jsonl
+    reviews_file: review_categories/{category}.jsonl
+    gzip_on_landing: true
+    sha256:
+      meta_All_Beauty.jsonl: 1cfbdf6d2ccf9c3ac52a4508b15f31f8f340508a245b65c3e3b5f461e06e97ef
+      meta_Health_and_Personal_Care.jsonl: eb7f147cac85ce22e6d9b63e8f8504e85032c8a666e8634a1f101a9533983c0a
+      All_Beauty.jsonl: 36ca7c48440a8247b2dca0174d095238422b506a8a80c114dca722b7715f1c94
+      Health_and_Personal_Care.jsonl: b532849dcf8e42910ce688ad423b3c1622ce860e7bf88a3641358bb89f345d02
 
 ingest:
   schema_version: 1
@@ -15,3 +33,4 @@ ingest:
   min_rating_number: 20
   reviews_per_product: 50
   max_quarantine_share: 0.01
+  min_free_disk_gb: 2
