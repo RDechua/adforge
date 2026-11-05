@@ -4,7 +4,7 @@ categories:
   - Health_and_Personal_Care
 
 # Which entry in sources to download from.
-source: ucsd
+source: hf
 
 sources:
   # The dataset's original host (Amazon Reviews 2023, McAuley Lab).
