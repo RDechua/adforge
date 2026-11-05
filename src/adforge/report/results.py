@@ -212,7 +212,7 @@ def data_summary(con: duckdb.DuckDBPyConnection) -> dict | None:
     steps = ["products", "english_title", "allowed_type", "min_features", "price", "min_ratings", "brand",
              "brief_length", "eligible"]  # fmt: skip
     datasets = {d["dataset_version"]: int(d["row_count"]) for d in table(con, "dim_dataset_version")}
-    ads = con.execute("select dataset_version, count(*) from fct_generation group by 1").fetchall()
+    ads = con.execute("select dataset_version, count(*) from fct_generation group by 1 order by 1").fetchall()
     reviews = con.execute("select count(*) from stg_reviews").fetchall()[0][0]
     return {
         "funnel": dict(zip(steps, map(int, funnel), strict=True)),
