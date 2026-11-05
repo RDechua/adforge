@@ -157,7 +157,7 @@ ads swapped places.
 | judge_flags | wrong_price, invented_feature, prohibited_claim, long_headline, personal_trait | 10/10 | 0 | yes |
 | judge_verdict | wrong_price, invented_feature, prohibited_claim, long_headline, personal_trait | 10/10 | 0 | yes |
 
-**Spend:** GPU $0.75, judge $0.87. Generated from commit `5b9daf7`.
+**Spend:** GPU $0.75, judge $0.87. Generated from commit `5d5a890`.
 
 ## How it works
 
