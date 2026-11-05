@@ -5,9 +5,7 @@ from adforge.generate.estimate_cost import PRICES, estimate
 
 
 def test_estimate_math():
-    out = estimate(
-        "L4", 100, out_tokens=50, tok_per_s=100, cold_start_s=60, overhead=1.0, cpu_cores=0, mem_gib=0
-    )
+    out = estimate("L4", 100, out_tokens=50, tok_per_s=100, cold_start_s=60, overhead=1.0, cpu_cores=0, mem_gib=0)
     assert out["est_billed_s"] == 110.0
     assert out["est_cost_usd"] == round(110 * 0.000222, 4)
 

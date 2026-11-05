@@ -87,9 +87,7 @@ def failed_rows(df: pd.DataFrame, schema: pa.DataFrameSchema) -> pd.DataFrame:
             raise  # a whole-column problem (missing column, wrong type), not bad rows
         cases = cases.assign(reason=cases["column"].astype(str) + ": " + cases["check"].astype(str))
         reasons = cases.groupby("index")["reason"].agg(lambda r: "; ".join(sorted(set(r))))
-        return pd.DataFrame(
-            {"row_id": df.loc[reasons.index, "row_id"].to_numpy(), "reason": reasons.to_numpy()}
-        )
+        return pd.DataFrame({"row_id": df.loc[reasons.index, "row_id"].to_numpy(), "reason": reasons.to_numpy()})
     return pd.DataFrame({"row_id": pd.Series(dtype="int64"), "reason": pd.Series(dtype="str")})
 
 
@@ -201,9 +199,7 @@ def convert_category(
     )
     con.close()
     return [
-        ConvertResult(
-            category, "meta", meta_in, meta_in, meta_bad, meta_in - meta_bad, parquet_dir / "meta" / part
-        ),
+        ConvertResult(category, "meta", meta_in, meta_in, meta_bad, meta_in - meta_bad, parquet_dir / "meta" / part),
         ConvertResult(
             category,
             "reviews",

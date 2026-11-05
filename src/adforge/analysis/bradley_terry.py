@@ -144,9 +144,7 @@ def main() -> int:
         s = 1.0 if o == "a" else 0.0 if o == "b" else 0.5
         pairs[key][0] += 1
         pairs[key][1] += s if a == key[0] else 1.0 - s
-    pair_rows = [
-        {"a": a, "b": b, "n": c, "a_win_rate": round(sw / c, 4)} for (a, b), (c, sw) in sorted(pairs.items())
-    ]
+    pair_rows = [{"a": a, "b": b, "n": c, "a_win_rate": round(sw / c, 4)} for (a, b), (c, sw) in sorted(pairs.items())]
 
     result = {
         "models": rows,

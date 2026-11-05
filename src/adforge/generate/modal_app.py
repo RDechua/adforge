@@ -20,7 +20,15 @@ hf_cache = modal.Volume.from_name("adforge-hf-cache", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .uv_pip_install(f"vllm=={VLLM_VERSION}", "nvidia-ml-py")
-    .env({"HF_HOME": f"{CACHE}/hf", "HF_HUB_DISABLE_TELEMETRY": "1", "VLLM_NO_USAGE_STATS": "1"})
+    .env(
+        {
+            "HF_HOME": f"{CACHE}/hf",
+            "HF_HUB_DISABLE_TELEMETRY": "1",
+            # Plain HTTP downloads resume partial files; the Xet backend stalled on a large shard.
+            "HF_HUB_DISABLE_XET": "1",
+            "VLLM_NO_USAGE_STATS": "1",
+        }
+    )
     .add_local_python_source("adforge")
 )
 
@@ -79,9 +87,7 @@ class GpuSampler:
         }
 
 
-@app.cls(
-    image=image, gpu="L4", cpu=4, memory=32768, timeout=3600, scaledown_window=2, volumes={CACHE: hf_cache}
-)
+@app.cls(image=image, gpu="L4", cpu=4, memory=32768, timeout=3600, scaledown_window=2, volumes={CACHE: hf_cache})
 class Generator:
     hf_repo: str = modal.parameter()
     revision: str = modal.parameter()
@@ -108,9 +114,7 @@ class Generator:
         self.load_seconds = time.perf_counter() - start
         # One tiny request so graph capture and kernel warm-up stay out of measured throughput.
         warmup = [[{"role": "user", "content": "Say hello."}]]
-        self.llm.chat(
-            warmup, vllm.SamplingParams(max_tokens=8), use_tqdm=False, chat_template_kwargs=self.chat_kwargs
-        )
+        self.llm.chat(warmup, vllm.SamplingParams(max_tokens=8), use_tqdm=False, chat_template_kwargs=self.chat_kwargs)
         self.ready_seconds = time.perf_counter() - start
 
     @modal.method()
@@ -131,9 +135,7 @@ class Generator:
         conversations = [item["messages"] for item in batch]
         with GpuSampler() as sampler:
             start = time.perf_counter()
-            results = self.llm.chat(
-                conversations, params, use_tqdm=False, chat_template_kwargs=self.chat_kwargs
-            )
+            results = self.llm.chat(conversations, params, use_tqdm=False, chat_template_kwargs=self.chat_kwargs)
             gen_seconds = time.perf_counter() - start
         outputs = []
         for item, result in zip(batch, results, strict=True):

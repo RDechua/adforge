@@ -20,8 +20,7 @@ def test_frozen_version_cannot_change(tmp_path, monkeypatch):
     monkeypatch.setattr(Settings, "datasets_dir", property(lambda self: tmp_path))
     con = duckdb.connect()
     con.execute(
-        "create table t as select * "
-        "from (values ('p1', 'All_Beauty'), ('p2', 'All_Beauty')) v(product_id, category)"
+        "create table t as select * from (values ('p1', 'All_Beauty'), ('p2', 'All_Beauty')) v(product_id, category)"
     )
     spec = {"purpose": "test", "drawn_from": "a table", "fields": "product_id, category", "labels": "None."}
     first = export_table(con, settings, "toy_v1", "select * from t", "product_id", "t", "salt", spec)

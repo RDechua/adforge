@@ -21,9 +21,7 @@ def test_convert_fixture_quarantines_bad_rows(tmp_path):
     con = duckdb.connect()
     reasons = sorted(
         r[0]
-        for r in con.execute(
-            f"select reason from read_parquet('{tmp_path}/quarantine/reviews/*/*.parquet')"
-        ).fetchall()
+        for r in con.execute(f"select reason from read_parquet('{tmp_path}/quarantine/reviews/*/*.parquet')").fetchall()
     )
     assert reasons == ["helpful_vote: greater_than_or_equal_to(0)", "rating: in_range(1, 5)"]
     texts = [r[0] for r in con.execute(f"select text from read_parquet('{reviews.parquet_path}')").fetchall()]

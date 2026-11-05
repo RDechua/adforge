@@ -23,9 +23,7 @@ def briefs(con: duckdb.DuckDBPyConnection, dataset_versions: list[str]) -> dict[
     out = {}
     for version in dataset_versions:
         path = dataset_dir(settings, version) / "data.parquet"
-        for product_id, brief in con.execute(
-            f"select product_id, brief_text from read_parquet('{path}')"
-        ).fetchall():
+        for product_id, brief in con.execute(f"select product_id, brief_text from read_parquet('{path}')").fetchall():
             out[(version, product_id)] = brief
     return out
 

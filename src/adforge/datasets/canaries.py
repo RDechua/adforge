@@ -66,9 +66,7 @@ def load(path: Path, dev_ids: set[str]) -> list[dict]:
     validate(canaries, dev_ids)
     return [
         {
-            "canary_id": md5_id(
-                DATASET_VERSION, c["product_id"], c["error_type"], c["headline"], c["description"]
-            ),
+            "canary_id": md5_id(DATASET_VERSION, c["product_id"], c["error_type"], c["headline"], c["description"]),
             "product_id": c["product_id"],
             "category": None,
             "error_type": c["error_type"],

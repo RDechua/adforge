@@ -99,21 +99,13 @@ def main() -> int:
     ap.add_argument(
         "--out-tokens", type=float, default=DEFAULTS["out_tokens"], help="average output tokens per request"
     )
-    ap.add_argument(
-        "--tok-per-s", type=float, default=DEFAULTS["tok_per_s"], help="aggregate output tokens/s"
-    )
-    ap.add_argument(
-        "--cold-start-s", type=float, default=DEFAULTS["cold_start_s"], help="container start + load"
-    )
-    ap.add_argument(
-        "--overhead", type=float, default=DEFAULTS["overhead"], help="prefill, batching gaps, retries"
-    )
+    ap.add_argument("--tok-per-s", type=float, default=DEFAULTS["tok_per_s"], help="aggregate output tokens/s")
+    ap.add_argument("--cold-start-s", type=float, default=DEFAULTS["cold_start_s"], help="container start + load")
+    ap.add_argument("--overhead", type=float, default=DEFAULTS["overhead"], help="prefill, batching gaps, retries")
     ap.add_argument("--cpu-cores", type=float, default=DEFAULTS["cpu_cores"])
     ap.add_argument("--mem-gib", type=float, default=DEFAULTS["mem_gib"])
     ap.add_argument("--budget", type=float, default=None, help="USD; exit 2 if the estimate exceeds it")
-    ap.add_argument(
-        "--prices", type=Path, default=None, help="price CSV (default: dbt/seeds/dim_gpu_price.csv)"
-    )
+    ap.add_argument("--prices", type=Path, default=None, help="price CSV (default: dbt/seeds/dim_gpu_price.csv)")
     ap.add_argument("--json", action="store_true", help="print JSON only")
     args = ap.parse_args()
     try:
